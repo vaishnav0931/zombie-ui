@@ -124,5 +124,12 @@ Available routes:
 │   └── load-source.ts                   # Reads TSX source for playground code drawer
 ├── next.config.js
 ├── package.json
-└── tsconfig.json
+├── tsconfig.json
+└── LICENSE
 ```
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE).
