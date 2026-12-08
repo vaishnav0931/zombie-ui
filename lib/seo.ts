@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_NAME = "ZombieUI";
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://zombieui.workers.dev"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://zombieui.xyz"
 ).replace(/\/$/, "");
 
 export const BASE_SEO_KEYWORDS: string[] = [
