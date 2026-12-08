@@ -15,6 +15,7 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
+  buildFigmaMakePrompt,
   buildPixelPromptButtonSvg,
   copyTextToClipboard
 } from "@/lib/figma-export";
@@ -86,6 +87,21 @@ export default function PixelPlaygroundClient({
     flashStatus(ok ? "Copied component TSX" : "Clipboard blocked");
   };
 
+  const handleCopyFigmaMake = async () => {
+    trackComponentButton("pixel-prompt-button", "copy_figma_make", {
+      source: "playground"
+    });
+    const prompt = buildFigmaMakePrompt({
+      componentName: "PixelPromptButton",
+      usageSnippet,
+      sourceCode
+    });
+    const ok = await copyTextToClipboard(prompt);
+    flashStatus(
+      ok ? "Copied for Figma Make — Paste into Figma Make" : "Clipboard blocked"
+    );
+  };
+
   const applyPreset = (presetId: string) => {
     const found = STUDIO_PRESETS.find((p) => p.id === presetId);
     if (!found) return;
@@ -113,16 +129,21 @@ export default function PixelPlaygroundClient({
       onCopyTsx={handleCopyTsx}
       onResetAll={resetAll}
       headerActions={
-        <StudioHeaderButton
-          onClick={() => {
-            trackComponentButton("pixel-prompt-button", "copy_figma_svg", {
-              source: "playground"
-            });
-            handleCopyFigmaSvg();
-          }}
-        >
-          Copy SVG for Figma
-        </StudioHeaderButton>
+        <>
+          <StudioHeaderButton
+            onClick={() => {
+              trackComponentButton("pixel-prompt-button", "copy_figma_svg", {
+                source: "playground"
+              });
+              handleCopyFigmaSvg();
+            }}
+          >
+            Copy SVG for Figma
+          </StudioHeaderButton>
+          <StudioHeaderButton onClick={handleCopyFigmaMake} active>
+            Copy for Figma Make
+          </StudioHeaderButton>
+        </>
       }
       stageContent={
         <PixelPromptButton

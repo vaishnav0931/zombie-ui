@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   applicationName: SITE_NAME,
   category: "Developer Tools",
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
   alternates: {
     canonical: SITE_URL,
   },

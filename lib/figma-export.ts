@@ -236,3 +236,76 @@ export async function copyImageBlobToClipboard(
     };
   }
 }
+
+/**
+ * Build an editable Figma SVG for SilkDesignsCard (300x300 frame with
+ * outer #dedfd3 border, clipped shader layer, notched #fffff4 cream SVG path,
+ * and editable Figma <text> layers).
+ */
+export function buildSilkDesignsCardFigmaSvg({
+  colorTopLeft = "#ffe03d",
+  colorRight = "#ff2e93",
+  colorMiddle = "#7b2cbf",
+  colorTopRight = "#a8e6ff",
+  shaderDataUrl,
+}: {
+  colorTopLeft?: string;
+  colorRight?: string;
+  colorMiddle?: string;
+  colorTopRight?: string;
+  shaderDataUrl?: string | null;
+}): string {
+  const shaderLayer = shaderDataUrl
+    ? `    <image href="${shaderDataUrl}" x="10" y="10" width="280" height="208" preserveAspectRatio="xMidYMid slice" />`
+    : `    <rect x="10" y="10" width="280" height="208" fill="url(#sdc-bg-grad)" />`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" fill="none">
+  <defs>
+    <clipPath id="sdc-inner-clip">
+      <rect x="10" y="10" width="280" height="280" rx="26" />
+    </clipPath>
+    <linearGradient id="sdc-bg-grad" x1="10" y1="10" x2="290" y2="218" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${escapeXml(colorTopLeft)}" />
+      <stop offset="48%" stop-color="${escapeXml(colorMiddle)}" />
+      <stop offset="82%" stop-color="${escapeXml(colorRight)}" />
+      <stop offset="100%" stop-color="${escapeXml(colorTopRight)}" />
+    </linearGradient>
+  </defs>
+  <rect id="Outer Frame" x="0" y="0" width="300" height="300" rx="36" fill="#dedfd3" />
+  <g id="Inner Card" clip-path="url(#sdc-inner-clip)">
+    <rect x="10" y="10" width="280" height="280" fill="#fffff4" />
+${shaderLayer}
+    <path id="Cream Panel" d="M 10 166 Q 10 148 28 148 L 134 148 C 160 148, 166 194, 194 194 L 272 194 Q 290 194 290 212 L 290 290 L 10 290 Z" fill="#fffff4" />
+    <text id="Title" x="30" y="180" fill="#161616" font-family="Inter, sans-serif" font-size="17" font-weight="600" letter-spacing="-0.02em">Designs</text>
+    <text id="Subtitle" x="30" y="198" fill="#82827c" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Web &amp; App Designs</text>
+    <text id="Tags Count" x="30" y="266" fill="#141413" font-family="Inter, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.04em">04</text>
+    <text id="Tags Label" x="84" y="266" fill="#575752" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Tags</text>
+    <text id="Shots Label" x="270" y="266" text-anchor="end" fill="#767670" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">1012 Shots</text>
+  </g>
+</svg>`;
+}
+
+/**
+ * Build a ready-to-paste Figma Make prompt containing the component spec and TSX source.
+ */
+export function buildFigmaMakePrompt({
+  componentName,
+  usageSnippet,
+  sourceCode,
+}: {
+  componentName: string;
+  usageSnippet: string;
+  sourceCode: string;
+}): string {
+  return `Build and render the interactive "${componentName}" component in React using this exact implementation and configured props.
+
+Usage:
+\`\`\`tsx
+${usageSnippet}
+\`\`\`
+
+Component Source (${componentName}):
+\`\`\`tsx
+${sourceCode}
+\`\`\``;
+}

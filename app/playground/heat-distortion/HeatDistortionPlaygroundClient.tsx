@@ -18,6 +18,7 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
+  buildFigmaMakePrompt,
   copyImageBlobToClipboard,
   copyTextToClipboard
 } from "@/lib/figma-export";
@@ -133,6 +134,21 @@ export default function HeatDistortionPlaygroundClient({
     );
   };
 
+  const handleCopyFigmaMake = async () => {
+    trackComponentButton("heat-distortion", "copy_figma_make", {
+      source: "playground"
+    });
+    const prompt = buildFigmaMakePrompt({
+      componentName: "HeatDistortion",
+      usageSnippet,
+      sourceCode
+    });
+    const ok = await copyTextToClipboard(prompt);
+    flashStatus(
+      ok ? "Copied for Figma Make — Paste into Figma Make" : "Clipboard blocked"
+    );
+  };
+
   return (
     <PlaygroundWorkspace
       activeHref="/playground/heat-distortion"
@@ -146,9 +162,14 @@ export default function HeatDistortionPlaygroundClient({
       onCopyTsx={handleCopyTsx}
       onResetAll={resetAll}
       headerActions={
-        <StudioHeaderButton onClick={handleCopyFigmaPng}>
-          Copy PNG for Figma
-        </StudioHeaderButton>
+        <>
+          <StudioHeaderButton onClick={handleCopyFigmaPng}>
+            Copy PNG for Figma
+          </StudioHeaderButton>
+          <StudioHeaderButton onClick={handleCopyFigmaMake} active>
+            Copy for Figma Make
+          </StudioHeaderButton>
+        </>
       }
       stageContent={
         <div

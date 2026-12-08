@@ -17,7 +17,12 @@ import {
   getStageButtonStyle,
   PlaygroundWorkspace,
 } from "@/components/studio/PlaygroundWorkspace";
-import { copyTextToClipboard } from "@/lib/figma-export";
+import { StudioHeaderButton } from "@/components/studio/StudioHeader";
+import {
+  buildFigmaMakePrompt,
+  buildSilkDesignsCardFigmaSvg,
+  copyTextToClipboard,
+} from "@/lib/figma-export";
 import { trackComponentButton } from "@/lib/analytics";
 
 export default function SilkDesignsPlaygroundClient({
@@ -102,6 +107,43 @@ export default function SilkDesignsPlaygroundClient({
     flashStatus(ok ? "Copied component TSX" : "Clipboard blocked");
   };
 
+  const handleCopyFigmaSvg = async () => {
+    trackComponentButton("silk-designs-card", "copy_figma_svg", {
+      source: "playground",
+    });
+    const shaderDataUrl = cardRef.current?.exportSnapshotDataUrl();
+    const svg = buildSilkDesignsCardFigmaSvg({
+      colorTopLeft: config.colorTopLeft,
+      colorRight: config.colorRight,
+      colorMiddle: config.colorMiddle,
+      colorTopRight: config.colorTopRight,
+      shaderDataUrl,
+    });
+    const ok = await copyTextToClipboard(svg);
+    flashStatus(
+      ok
+        ? "Copied Figma SVG elements — Ctrl+V in Figma"
+        : "Clipboard blocked"
+    );
+  };
+
+  const handleCopyFigmaMake = async () => {
+    trackComponentButton("silk-designs-card", "copy_figma_make", {
+      source: "playground",
+    });
+    const prompt = buildFigmaMakePrompt({
+      componentName: "SilkDesignsCard",
+      usageSnippet,
+      sourceCode,
+    });
+    const ok = await copyTextToClipboard(prompt);
+    flashStatus(
+      ok
+        ? "Copied for Figma Make — Paste into Figma Make"
+        : "Clipboard blocked"
+    );
+  };
+
   return (
     <PlaygroundWorkspace
       activeHref="/playground/silk-designs-card"
@@ -114,6 +156,16 @@ export default function SilkDesignsPlaygroundClient({
       onCopyJsx={handleCopyJsx}
       onCopyTsx={handleCopyTsx}
       onResetAll={resetAll}
+      headerActions={
+        <>
+          <StudioHeaderButton onClick={handleCopyFigmaSvg}>
+            Copy SVG for Figma
+          </StudioHeaderButton>
+          <StudioHeaderButton onClick={handleCopyFigmaMake} active>
+            Copy for Figma Make
+          </StudioHeaderButton>
+        </>
+      }
       stageContent={
         <SilkDesignsCard
           ref={cardRef}

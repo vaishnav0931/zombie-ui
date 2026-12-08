@@ -18,6 +18,7 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
+  buildFigmaMakePrompt,
   copyImageBlobToClipboard,
   copyTextToClipboard
 } from "@/lib/figma-export";
@@ -134,6 +135,23 @@ export default function PaperBurnPlaygroundClient({
     );
   };
 
+  const handleCopyFigmaMake = async () => {
+    trackComponentButton("paper-burn", "copy_figma_make", {
+      source: "playground"
+    });
+    const prompt = buildFigmaMakePrompt({
+      componentName: "PaperBurn",
+      usageSnippet,
+      sourceCode
+    });
+    const ok = await copyTextToClipboard(prompt);
+    flashStatus(
+      ok
+        ? "Copied for Figma Make (if truncated, attach paper-burn.tsx via Download TSX)"
+        : "Clipboard blocked"
+    );
+  };
+
   const isScrubLocked = config.burnMode === "scrub";
 
   let stageInstruction = "Press and hold the button to ignite";
@@ -163,9 +181,14 @@ export default function PaperBurnPlaygroundClient({
       onCopyTsx={handleCopyTsx}
       onResetAll={resetAll}
       headerActions={
-        <StudioHeaderButton onClick={handleCopyFigmaPng}>
-          Copy PNG for Figma
-        </StudioHeaderButton>
+        <>
+          <StudioHeaderButton onClick={handleCopyFigmaPng}>
+            Copy PNG for Figma
+          </StudioHeaderButton>
+          <StudioHeaderButton onClick={handleCopyFigmaMake} active>
+            Copy for Figma Make
+          </StudioHeaderButton>
+        </>
       }
       stageContent={
         <PaperBurn

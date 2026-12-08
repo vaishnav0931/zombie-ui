@@ -87,6 +87,7 @@ export interface SilkDesignsCardHandle {
     SilkDesignsCardConfig,
     "colorTopLeft" | "colorRight" | "colorMiddle" | "colorTopRight"
   >;
+  exportSnapshotDataUrl: () => string | null;
 }
 
 export function buildSilkDesignsUsageSnippet(
@@ -487,6 +488,13 @@ export const SilkDesignsCard = forwardRef<
     () => ({
       replayCountUp: () => setCountRunKey((k) => k + 1),
       shuffleColors: handleShuffleColors,
+      exportSnapshotDataUrl: () => {
+        try {
+          return canvasRef.current?.toDataURL("image/png") ?? null;
+        } catch {
+          return null;
+        }
+      },
     }),
     [handleShuffleColors]
   );

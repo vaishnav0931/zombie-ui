@@ -98,24 +98,25 @@ export function StudioHeader({
             color: "#f4f4f5"
           }}
         >
-          <span
+          <img
+            src="/logo.jpg"
+            alt="Zombie UI logo"
+            width={26}
+            height={26}
             style={{
-              width: 24,
-              height: 24,
+              width: 26,
+              height: 26,
               borderRadius: 6,
-              backgroundImage: "linear-gradient(135deg, #2c5cf5, #60a5fa)",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 12,
-              fontWeight: 700,
-              color: "#ffffff"
+              objectFit: "cover",
+              display: "block",
+              backgroundColor: "#000000",
+              borderWidth: 1,
+              borderStyle: "solid",
+              borderColor: "#262634"
             }}
-          >
-            P
-          </span>
+          />
           <span style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: "-0.01em" }}>
-            Pixel UI
+            Zombie UI
           </span>
         </Link>
 

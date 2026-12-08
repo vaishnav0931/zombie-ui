@@ -81,14 +81,22 @@ export function StudioPanel({
     <aside
       className="studio-inspector"
       aria-label={`${title} controls`}
-      style={{ width }}
+      style={{
+        width: "100%",
+        borderRadius: 12,
+        borderWidth: 1,
+        borderStyle: "solid",
+        borderColor: "#24242b",
+        backgroundColor: "#111115",
+        overflow: "hidden"
+      }}
     >
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "12px 14px",
+          padding: "11px 16px",
           borderBottomWidth: 1,
           borderBottomStyle: "solid",
           borderBottomColor: "#24242b"
@@ -96,13 +104,13 @@ export function StudioPanel({
       >
         <span
           style={{
-            fontSize: 13,
+            fontSize: 12.5,
             fontWeight: 600,
-            color: "#f4f4f5",
+            color: "#e4e4e7",
             letterSpacing: "-0.01em"
           }}
         >
-          {title}
+          Props
         </span>
 
         <button
@@ -111,23 +119,26 @@ export function StudioPanel({
           aria-label="Reset all controls"
           onClick={onResetAll}
           style={{
-            width: 24,
             height: 24,
-            borderRadius: 5,
+            padding: "0 8px",
+            borderRadius: 6,
             borderWidth: 0,
             backgroundColor: "transparent",
-            color: "#9a9aa6",
+            color: "#8b8b97",
+            fontSize: 11.5,
+            fontWeight: 500,
             display: "inline-flex",
             alignItems: "center",
-            justifyContent: "center",
+            gap: 5,
             cursor: "pointer"
           }}
         >
           <ResetIcon />
+          <span>Reset</span>
         </button>
       </div>
 
-      {children}
+      <div className="studio-props-sections">{children}</div>
     </aside>
   );
 }
@@ -267,97 +278,85 @@ export function StudioSlider({
   const display = formatValue ? formatValue(value) : String(Number(value.toFixed(4)));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+    <div
+      style={{
+        position: "relative",
+        height: 36,
+        borderRadius: 8,
+        backgroundColor: "#141418",
+        borderWidth: 1,
+        borderStyle: "solid",
+        borderColor: "#272730",
+        overflow: "hidden",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "0 12px"
+      }}
+      title={hint}
+    >
+      {/* Subtle blue-tinted progress fill */}
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8
+          position: "absolute",
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: `${pct}%`,
+          backgroundColor: "rgba(59, 130, 246, 0.16)",
+          borderRight: pct > 0 && pct < 100 ? "1px solid rgba(59, 130, 246, 0.35)" : "none",
+          pointerEvents: "none"
         }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-          <span style={{ fontSize: 12, color: "#c2c2c8", fontWeight: 500 }}>
-            {label}
-          </span>
-          <HintBadge title={hint} />
-        </div>
-        <span
-          style={{
-            fontSize: 11.5,
-            color: "#9a9aa6",
-            fontFamily: "var(--font-mono)",
-            fontVariantNumeric: "tabular-nums"
-          }}
-        >
-          {display}
-          {unit}
-        </span>
-      </div>
+      />
 
-      <div
+      <span
         style={{
           position: "relative",
-          height: 18,
-          display: "flex",
-          alignItems: "center"
+          zIndex: 1,
+          fontSize: 12,
+          color: "#a1a1aa",
+          fontWeight: 500,
+          pointerEvents: "none"
         }}
       >
-        <div
-          style={{
-            position: "relative",
-            width: "100%",
-            height: 2,
-            borderRadius: 9999,
-            backgroundColor: "#32323c"
-          }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: `${pct}%`,
-              borderRadius: 9999,
-              backgroundColor: "#3b82f6"
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              left: `${pct}%`,
-              top: "50%",
-              width: 10,
-              height: 13,
-              borderRadius: 3,
-              backgroundColor: "#f4f4f5",
-              transform: "translate(-50%, -50%)",
-              boxShadow: "0 1px 4px rgba(0, 0, 0, 0.5)",
-              pointerEvents: "none"
-            }}
-          />
-        </div>
+        {label}
+      </span>
 
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          aria-label={label}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            opacity: 0,
-            cursor: "ew-resize",
-            margin: 0
-          }}
-        />
-      </div>
+      <span
+        style={{
+          position: "relative",
+          zIndex: 1,
+          fontSize: 12,
+          color: "#f4f4f5",
+          fontWeight: 600,
+          fontFamily: "var(--font-mono)",
+          fontVariantNumeric: "tabular-nums",
+          pointerEvents: "none"
+        }}
+      >
+        {display}
+        {unit}
+      </span>
+
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label={label}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          opacity: 0,
+          cursor: "ew-resize",
+          margin: 0,
+          zIndex: 2
+        }}
+      />
     </div>
   );
 }

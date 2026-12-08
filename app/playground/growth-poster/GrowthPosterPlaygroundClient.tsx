@@ -19,6 +19,7 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
+  buildFigmaMakePrompt,
   copyImageBlobToClipboard,
   copyTextToClipboard,
 } from "@/lib/figma-export";
@@ -131,6 +132,23 @@ export default function GrowthPosterPlaygroundClient({
     );
   };
 
+  const handleCopyFigmaMake = async () => {
+    trackComponentButton("growth-poster", "copy_figma_make", {
+      source: "playground",
+    });
+    const prompt = buildFigmaMakePrompt({
+      componentName: "GrowthPoster",
+      usageSnippet,
+      sourceCode,
+    });
+    const ok = await copyTextToClipboard(prompt);
+    flashStatus(
+      ok
+        ? "Copied for Figma Make — Paste into Figma Make"
+        : "Clipboard blocked"
+    );
+  };
+
   return (
     <PlaygroundWorkspace
       activeHref="/playground/growth-poster"
@@ -144,9 +162,14 @@ export default function GrowthPosterPlaygroundClient({
       onCopyTsx={handleCopyTsx}
       onResetAll={resetAll}
       headerActions={
-        <StudioHeaderButton onClick={handleCopyFigmaPng}>
-          Copy PNG for Figma
-        </StudioHeaderButton>
+        <>
+          <StudioHeaderButton onClick={handleCopyFigmaPng}>
+            Copy PNG for Figma
+          </StudioHeaderButton>
+          <StudioHeaderButton onClick={handleCopyFigmaMake} active>
+            Copy for Figma Make
+          </StudioHeaderButton>
+        </>
       }
       stageContent={<GrowthPoster ref={posterRef} {...config} maxWidth={440} />}
       stageActions={(backdrop) => (
