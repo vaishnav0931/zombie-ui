@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+
+export const SITE_NAME = "ZombieUI";
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://zombieui.workers.dev"
+).replace(/\/$/, "");
+
+export const BASE_SEO_KEYWORDS: string[] = [
+  "ZombieUI",
+  "React component library",
+  "interactive UI components",
+  "WebGL shaders React",
+  "SVG animation components",
+  "Figma export React",
+  "copy paste React components",
+  "Next.js UI components",
+  "Silk Designs Card",
+  "Growth Poster",
+  "Paper Burn button",
+  "Pixel Prompt Button",
+  "Heat Distortion shader",
+  "Tailwind alternative React components",
+  "TypeScript UI kit",
+];
+
+export function createPageMetadata({
+  title,
+  description,
+  path,
+  keywords = [],
+  noIndex = false,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  keywords?: string[];
+  noIndex?: boolean;
+}): Metadata {
+  const canonicalUrl = `${SITE_URL}${path === "/" ? "" : path}`;
+  const mergedKeywords = Array.from(new Set([...keywords, ...BASE_SEO_KEYWORDS]));
+
+  return {
+    title,
+    description,
+    keywords: mergedKeywords,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url: canonicalUrl,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${SITE_NAME}`,
+      description,
+    },
+    robots: noIndex
+      ? { index: false, follow: false }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-snippet": -1,
+            "max-image-preview": "large",
+            "max-video-preview": -1,
+          },
+        },
+  };
+}

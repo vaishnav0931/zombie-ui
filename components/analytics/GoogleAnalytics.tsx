@@ -36,17 +36,17 @@ export function GoogleAnalytics() {
         src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
         strategy="afterInteractive"
       />
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+        strategy="afterInteractive"
+      />
       <Script id="gtm-gtag-init" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           window.gtag = gtag;
           gtag('js', new Date());
-          ${
-            GA_MEASUREMENT_ID
-              ? `gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });`
-              : ""
-          }
+          gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });
         `}
       </Script>
       <React.Suspense fallback={null}>

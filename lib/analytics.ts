@@ -28,7 +28,7 @@ declare global {
 export const GTM_ID = "GTM-TWRS683L";
 
 export const GA_MEASUREMENT_ID =
-  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "G-V5C5TSWCSP";
 
 /**
  * Send an event via window.gtag (or push directly to dataLayer for GTM-TWRS683L).
