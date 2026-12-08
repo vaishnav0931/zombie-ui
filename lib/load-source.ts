@@ -41,3 +41,10 @@ export function loadPaperBurnSource(): string {
 export function loadSilkDesignsCardSource(): string {
   return loadComponentSource("silk-designs-card.tsx");
 }
+
+/**
+ * Load the self-contained GrowthPoster TSX source for studio code export.
+ */
+export function loadGrowthPosterSource(): string {
+  return loadComponentSource("growth-poster.tsx");
+}

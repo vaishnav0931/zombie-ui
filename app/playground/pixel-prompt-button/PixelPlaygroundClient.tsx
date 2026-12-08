@@ -18,6 +18,7 @@ import {
   buildPixelPromptButtonSvg,
   copyTextToClipboard
 } from "@/lib/figma-export";
+import { trackComponentButton } from "@/lib/analytics";
 
 export default function PixelPlaygroundClient({
   sourceCode
@@ -112,7 +113,14 @@ export default function PixelPlaygroundClient({
       onCopyTsx={handleCopyTsx}
       onResetAll={resetAll}
       headerActions={
-        <StudioHeaderButton onClick={handleCopyFigmaSvg}>
+        <StudioHeaderButton
+          onClick={() => {
+            trackComponentButton("pixel-prompt-button", "copy_figma_svg", {
+              source: "playground"
+            });
+            handleCopyFigmaSvg();
+          }}
+        >
           Copy SVG for Figma
         </StudioHeaderButton>
       }
@@ -148,9 +156,12 @@ export default function PixelPlaygroundClient({
       stageActions={(backdrop) => (
         <button
           type="button"
-          onClick={() =>
-            patch({ mouseOverMode: isHoverLocked ? "follow" : "always-on" })
-          }
+          onClick={() => {
+            trackComponentButton("pixel-prompt-button", "lock_hover_preview", {
+              source: "playground"
+            });
+            patch({ mouseOverMode: isHoverLocked ? "follow" : "always-on" });
+          }}
           style={getStageButtonStyle(backdrop, isHoverLocked)}
         >
           {isHoverLocked ? "Hover preview locked" : "Lock hover preview"}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { StudioHeader } from "@/components/studio/StudioHeader";
 import { PixelPromptButton } from "@/components/ui/pixel-prompt-button";
 import { HeatDistortion } from "@/components/ui/heat-distortion";
+import { GrowthPoster, DEFAULT_GROWTH_POSTER_CONFIG, buildGrowthPosterUsageSnippet } from "@/components/ui/growth-poster";
 import {
   DEFAULT_PAPER_BURN_CONFIG,
   PaperBurn,
@@ -20,6 +21,10 @@ import {
 } from "@/components/ui/silk-designs-card";
 import { SILK_DESIGNS_PRESETS } from "@/components/studio/SilkDesignsControlPanel";
 import { copyTextToClipboard } from "@/lib/figma-export";
+import {
+  trackComponentButton,
+  type AnalyticsComponentId,
+} from "@/lib/analytics";
 
 const HEAT_SNIPPET = `<HeatDistortion
   text="SHIMMER"
@@ -77,6 +82,10 @@ export function CatalogClient() {
   const handleSelectHeroPreset = (presetId: string) => {
     const preset = SILK_DESIGNS_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+    trackComponentButton("silk-designs-card", "hero_preset_select", {
+      source: "hero",
+      label: presetId,
+    });
     setActivePresetId(preset.id);
     setHeroConfig({
       ...DEFAULT_SILK_DESIGNS_CONFIG,
@@ -89,6 +98,9 @@ export function CatalogClient() {
       SILK_SHUFFLE_PALETTES[
         Math.floor(Math.random() * SILK_SHUFFLE_PALETTES.length)
       ];
+    trackComponentButton("silk-designs-card", "hero_shuffle_palette", {
+      source: "hero",
+    });
     setActivePresetId("");
     setHeroConfig((prev) => ({
       ...prev,
@@ -100,8 +112,13 @@ export function CatalogClient() {
   const handleCopySnippet = async (
     snippet: string,
     id: string,
-    label: string
+    label: string,
+    componentId: AnalyticsComponentId
   ) => {
+    trackComponentButton(componentId, "copy_jsx", {
+      source: id === "hero-jsx" ? "hero" : "landing",
+      label,
+    });
     const ok = await copyTextToClipboard(snippet);
     flashStatus(ok ? `Copied ${label} JSX` : "Clipboard unavailable", id);
   };
@@ -134,6 +151,11 @@ export function CatalogClient() {
     "Animated SVG pixel mosaic pill with cursor-reactive gradients and Figma vector export.",
     "button"
   );
+  const showGrowthPoster = matchesFilter(
+    "Growth Poster",
+    "Editorial gradient-band poster with Playfair Display + Inter typography, film grain, theme presets, and high-res PNG export.",
+    "shader"
+  );
   const showHeatDistortion = matchesFilter(
     "Heat Distortion",
     "Real-time WebGL shimmer shader for typography or uploaded images with PNG export for Figma.",
@@ -142,6 +164,7 @@ export function CatalogClient() {
 
   const visibleCount = [
     showSilkCard,
+    showGrowthPoster,
     showPaperBurn,
     showPixelPrompt,
     showHeatDistortion,
@@ -733,6 +756,11 @@ export function CatalogClient() {
               <Link
                 href="/playground/silk-designs-card"
                 className="lp-btn-primary"
+                onClick={() =>
+                  trackComponentButton("silk-designs-card", "open_playground", {
+                    source: "hero",
+                  })
+                }
               >
                 Open Silk Card Playground
               </Link>
@@ -740,13 +768,18 @@ export function CatalogClient() {
                 type="button"
                 className="lp-btn-secondary"
                 onClick={() =>
-                  handleCopySnippet(heroSnippet, "hero-jsx", "Silk Designs Card")
+                  handleCopySnippet(
+                    heroSnippet,
+                    "hero-jsx",
+                    "Silk Designs Card",
+                    "silk-designs-card"
+                  )
                 }
               >
                 {copiedId === "hero-jsx" ? "Copied JSX!" : "Copy live JSX"}
               </button>
               <a href="#catalog" className="lp-btn-secondary">
-                Browse all components (4)
+                Browse all components (5)
               </a>
             </div>
           </div>
@@ -778,16 +811,26 @@ export function CatalogClient() {
                 <button
                   type="button"
                   className="lp-mini-btn"
-                  onClick={() => heroCardRef.current?.replayCountUp()}
+                  onClick={() => {
+                    trackComponentButton("silk-designs-card", "replay_count_up", {
+                      source: "hero",
+                    });
+                    heroCardRef.current?.replayCountUp();
+                  }}
                 >
                   Replay count-up
                 </button>
                 <button
                   type="button"
                   className="lp-mini-btn"
-                  onClick={() =>
-                    setHeroConfig((prev) => ({ ...prev, paused: !prev.paused }))
-                  }
+                  onClick={() => {
+                    trackComponentButton(
+                      "silk-designs-card",
+                      heroConfig.paused ? "resume_shader" : "pause_shader",
+                      { source: "hero" }
+                    );
+                    setHeroConfig((prev) => ({ ...prev, paused: !prev.paused }));
+                  }}
                 >
                   {heroConfig.paused ? "Resume" : "Pause"}
                 </button>
@@ -811,8 +854,8 @@ export function CatalogClient() {
               <div className="lp-tabs" role="tablist" aria-label="Filter by type">
                 {(
                   [
-                    { id: "all", label: "All (4)" },
-                    { id: "shader", label: "WebGL Shaders" },
+                    { id: "all", label: "All (5)" },
+                    { id: "shader", label: "Shaders & Canvas" },
                     { id: "button", label: "Interactive Buttons" },
                   ] as const
                 ).map((tab) => (
@@ -913,6 +956,13 @@ export function CatalogClient() {
                           href="/playground/silk-designs-card"
                           className="lp-btn-primary"
                           style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() =>
+                            trackComponentButton(
+                              "silk-designs-card",
+                              "open_playground",
+                              { source: "landing" }
+                            )
+                          }
                         >
                           Open playground
                         </Link>
@@ -926,7 +976,8 @@ export function CatalogClient() {
                                 DEFAULT_SILK_DESIGNS_CONFIG
                               ),
                               "card-silk",
-                              "Silk Designs Card"
+                              "Silk Designs Card",
+                              "silk-designs-card"
                             )
                           }
                         >
@@ -938,7 +989,85 @@ export function CatalogClient() {
                 </article>
               )}
 
-              {/* 2. PAPER BURN BUTTON */}
+              {/* 2. GROWTH POSTER */}
+              {showGrowthPoster && (
+                <article className="catalog-card">
+                  <div className="lp-stage-preview">
+                    <GrowthPoster maxWidth={230} />
+                  </div>
+
+                  <div className="lp-card-body">
+                    <div>
+                      <div className="lp-card-top">
+                        <Link
+                          href="/playground/growth-poster"
+                          className="lp-card-title"
+                        >
+                          Growth Poster
+                        </Link>
+                        <span className="lp-card-tag">
+                          2D Canvas + Editorial Type
+                        </span>
+                      </div>
+                      <p className="lp-card-desc">
+                        Customizable &ldquo;Change is inevitable — Growth is
+                        optional.&rdquo; diagonal gradient-band poster with
+                        softness, film grain, theme modes, and PNG export.
+                      </p>
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 12,
+                      }}
+                    >
+                      <p className="lp-card-hint">
+                        Try it: Open the playground to tweak band slope, curve,
+                        colors, and poster copy.
+                      </p>
+                      <div className="lp-card-actions">
+                        <Link
+                          href="/playground/growth-poster"
+                          className="lp-btn-primary"
+                          style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() =>
+                            trackComponentButton(
+                              "growth-poster",
+                              "open_playground",
+                              { source: "landing" }
+                            )
+                          }
+                        >
+                          Open playground
+                        </Link>
+                        <button
+                          type="button"
+                          className="lp-btn-secondary"
+                          style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() =>
+                            handleCopySnippet(
+                              buildGrowthPosterUsageSnippet(
+                                DEFAULT_GROWTH_POSTER_CONFIG
+                              ),
+                              "card-poster",
+                              "Growth Poster",
+                              "growth-poster"
+                            )
+                          }
+                        >
+                          {copiedId === "card-poster"
+                            ? "Copied JSX!"
+                            : "Copy JSX"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              )}
+
+              {/* 3. PAPER BURN BUTTON */}
               {showPaperBurn && (
                 <article className="catalog-card">
                   <div className="lp-stage-preview">
@@ -981,6 +1110,11 @@ export function CatalogClient() {
                           href="/playground/paper-burn"
                           className="lp-btn-primary"
                           style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() =>
+                            trackComponentButton("paper-burn", "open_playground", {
+                              source: "landing",
+                            })
+                          }
                         >
                           Open playground
                         </Link>
@@ -992,7 +1126,8 @@ export function CatalogClient() {
                             handleCopySnippet(
                               PAPER_BURN_SNIPPET,
                               "card-burn",
-                              "Paper Burn"
+                              "Paper Burn",
+                              "paper-burn"
                             )
                           }
                         >
@@ -1047,6 +1182,13 @@ export function CatalogClient() {
                           href="/playground/pixel-prompt-button"
                           className="lp-btn-primary"
                           style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() =>
+                            trackComponentButton(
+                              "pixel-prompt-button",
+                              "open_playground",
+                              { source: "landing" }
+                            )
+                          }
                         >
                           Open playground
                         </Link>
@@ -1058,7 +1200,8 @@ export function CatalogClient() {
                             handleCopySnippet(
                               PIXEL_SNIPPET,
                               "card-pixel",
-                              "Pixel Prompt Button"
+                              "Pixel Prompt Button",
+                              "pixel-prompt-button"
                             )
                           }
                         >
@@ -1125,6 +1268,13 @@ export function CatalogClient() {
                           href="/playground/heat-distortion"
                           className="lp-btn-primary"
                           style={{ height: 32, fontSize: 12.5 }}
+                          onClick={() =>
+                            trackComponentButton(
+                              "heat-distortion",
+                              "open_playground",
+                              { source: "landing" }
+                            )
+                          }
                         >
                           Open playground
                         </Link>
@@ -1136,7 +1286,8 @@ export function CatalogClient() {
                             handleCopySnippet(
                               HEAT_SNIPPET,
                               "card-heat",
-                              "Heat Distortion"
+                              "Heat Distortion",
+                              "heat-distortion"
                             )
                           }
                         >

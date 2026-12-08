@@ -21,6 +21,7 @@ import {
   copyImageBlobToClipboard,
   copyTextToClipboard
 } from "@/lib/figma-export";
+import { trackComponentButton } from "@/lib/analytics";
 
 export default function PaperBurnPlaygroundClient({
   sourceCode
@@ -119,6 +120,9 @@ export default function PaperBurnPlaygroundClient({
   };
 
   const handleCopyFigmaPng = async () => {
+    trackComponentButton("paper-burn", "copy_figma_png", {
+      source: "playground"
+    });
     const blob = await burnRef.current?.exportPngBlob();
     if (!blob) {
       flashStatus("Canvas unavailable");
@@ -169,33 +173,51 @@ export default function PaperBurnPlaygroundClient({
           {...config}
           imageSrc={imageSrc}
           onBurnProgress={setLiveProgress}
-          onBurnComplete={() => flashStatus("Burn complete")}
+          onBurnComplete={() => {
+            trackComponentButton("paper-burn", "burn_complete", {
+              source: "playground"
+            });
+            flashStatus("Burn complete");
+          }}
         />
       }
       stageActions={(backdrop) => (
         <>
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              trackComponentButton("paper-burn", "lock_mid_burn", {
+                source: "playground"
+              });
               patch({
                 burnMode: isScrubLocked ? "hold" : "scrub",
                 progress: isScrubLocked ? config.progress : 45
-              })
-            }
+              });
+            }}
             style={getStageButtonStyle(backdrop, isScrubLocked)}
           >
             {isScrubLocked ? "Mid-burn locked" : "Lock mid-burn"}
           </button>
           <button
             type="button"
-            onClick={() => burnRef.current?.reset()}
+            onClick={() => {
+              trackComponentButton("paper-burn", "restore_button", {
+                source: "playground"
+              });
+              burnRef.current?.reset();
+            }}
             style={getStageButtonStyle(backdrop, false)}
           >
             Restore button
           </button>
           <button
             type="button"
-            onClick={() => burnRef.current?.downloadPng("paper-burn-button.png")}
+            onClick={() => {
+              trackComponentButton("paper-burn", "save_png", {
+                source: "playground"
+              });
+              burnRef.current?.downloadPng("paper-burn-button.png");
+            }}
             style={getStageButtonStyle(backdrop, false)}
           >
             Save PNG

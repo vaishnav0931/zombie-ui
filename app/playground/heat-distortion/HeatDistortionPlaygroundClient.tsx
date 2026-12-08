@@ -21,6 +21,7 @@ import {
   copyImageBlobToClipboard,
   copyTextToClipboard
 } from "@/lib/figma-export";
+import { trackComponentButton } from "@/lib/analytics";
 
 export default function HeatDistortionPlaygroundClient({
   sourceCode
@@ -118,6 +119,9 @@ export default function HeatDistortionPlaygroundClient({
   };
 
   const handleCopyFigmaPng = async () => {
+    trackComponentButton("heat-distortion", "copy_figma_png", {
+      source: "playground"
+    });
     const blob = await heatRef.current?.exportPngBlob();
     if (!blob) {
       flashStatus("Canvas unavailable");

@@ -18,6 +18,7 @@ import {
   PlaygroundWorkspace,
 } from "@/components/studio/PlaygroundWorkspace";
 import { copyTextToClipboard } from "@/lib/figma-export";
+import { trackComponentButton } from "@/lib/analytics";
 
 export default function SilkDesignsPlaygroundClient({
   sourceCode,
@@ -125,21 +126,38 @@ export default function SilkDesignsPlaygroundClient({
         <>
           <button
             type="button"
-            onClick={() => patch({ paused: !config.paused })}
+            onClick={() => {
+              trackComponentButton(
+                "silk-designs-card",
+                config.paused ? "resume_shader" : "pause_shader",
+                { source: "playground" }
+              );
+              patch({ paused: !config.paused });
+            }}
             style={getStageButtonStyle(backdrop, config.paused)}
           >
             {config.paused ? "Resume shader" : "Pause shader"}
           </button>
           <button
             type="button"
-            onClick={handleShuffleColors}
+            onClick={() => {
+              trackComponentButton("silk-designs-card", "shuffle_colors", {
+                source: "playground",
+              });
+              handleShuffleColors();
+            }}
             style={getStageButtonStyle(backdrop, false)}
           >
             Shuffle colors
           </button>
           <button
             type="button"
-            onClick={() => cardRef.current?.replayCountUp()}
+            onClick={() => {
+              trackComponentButton("silk-designs-card", "replay_count_up", {
+                source: "playground",
+              });
+              cardRef.current?.replayCountUp();
+            }}
             style={getStageButtonStyle(backdrop, false)}
           >
             Replay count-up

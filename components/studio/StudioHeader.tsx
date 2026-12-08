@@ -7,6 +7,7 @@ export type StudioRouteHref =
   | "/"
   | "/test"
   | "/playground/silk-designs-card"
+  | "/playground/growth-poster"
   | "/playground/pixel-prompt-button"
   | "/playground/heat-distortion"
   | "/playground/paper-burn";
@@ -14,6 +15,7 @@ export type StudioRouteHref =
 const NAV_ITEMS: ReadonlyArray<{ href: StudioRouteHref; label: string }> = [
   { href: "/", label: "Components" },
   { href: "/playground/silk-designs-card", label: "Silk Designs Card" },
+  { href: "/playground/growth-poster", label: "Growth Poster" },
   { href: "/playground/pixel-prompt-button", label: "Pixel Prompt Button" },
   { href: "/playground/heat-distortion", label: "Heat Distortion" },
   { href: "/playground/paper-burn", label: "Paper Burn" },

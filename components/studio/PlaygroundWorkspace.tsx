@@ -6,6 +6,10 @@ import {
   StudioHeaderButton,
   type StudioRouteHref
 } from "@/components/studio/StudioHeader";
+import {
+  getComponentIdFromPath,
+  trackComponentButton,
+} from "@/lib/analytics";
 
 export interface StudioPresetItem {
   id: string;
@@ -132,6 +136,10 @@ export function PlaygroundWorkspace({
   const [codeTab, setCodeTab] = React.useState<"jsx" | "tsx">("jsx");
 
   const stageBackdrop = BACKDROP_STYLES[backdrop];
+  const componentId = React.useMemo(
+    () => getComponentIdFromPath(activeHref),
+    [activeHref]
+  );
 
   return (
     <div
@@ -148,14 +156,37 @@ export function PlaygroundWorkspace({
         statusMsg={statusMsg}
         actions={
           <>
-            <StudioHeaderButton onClick={onCopyJsx}>Copy JSX</StudioHeaderButton>
+            <StudioHeaderButton
+              onClick={() => {
+                trackComponentButton(componentId, "copy_jsx", {
+                  source: "playground",
+                });
+                onCopyJsx();
+              }}
+            >
+              Copy JSX
+            </StudioHeaderButton>
             {headerActions}
-            <StudioHeaderButton onClick={onCopyTsx} muted>
+            <StudioHeaderButton
+              onClick={() => {
+                trackComponentButton(componentId, "copy_tsx", {
+                  source: "playground",
+                });
+                onCopyTsx();
+              }}
+              muted
+            >
               Copy TSX
             </StudioHeaderButton>
             <StudioHeaderButton
               active={panelOpen}
-              onClick={() => setPanelOpen((v) => !v)}
+              onClick={() => {
+                trackComponentButton(componentId, "toggle_panel", {
+                  source: "playground",
+                  label: panelOpen ? "hide" : "show",
+                });
+                setPanelOpen((v) => !v);
+              }}
             >
               {panelOpen ? "Hide panel" : "Show panel"}
             </StudioHeaderButton>
@@ -204,7 +235,13 @@ export function PlaygroundWorkspace({
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => onSelectPreset(preset.id)}
+                    onClick={() => {
+                      trackComponentButton(componentId, "preset_select", {
+                        source: "playground",
+                        label: preset.id,
+                      });
+                      onSelectPreset(preset.id);
+                    }}
                     style={{
                       height: 26,
                       padding: "0 10px",
@@ -248,7 +285,13 @@ export function PlaygroundWorkspace({
                   <button
                     key={key}
                     type="button"
-                    onClick={() => setBackdrop(key)}
+                    onClick={() => {
+                      trackComponentButton(componentId, "backdrop_select", {
+                        source: "playground",
+                        label: key,
+                      });
+                      setBackdrop(key);
+                    }}
                     style={{
                       height: 25,
                       padding: "0 9px",
@@ -302,7 +345,13 @@ export function PlaygroundWorkspace({
 
               <button
                 type="button"
-                onClick={() => setCodeOpen((v) => !v)}
+                onClick={() => {
+                  trackComponentButton(componentId, "toggle_code", {
+                    source: "playground",
+                    label: codeOpen ? "hide" : "view",
+                  });
+                  setCodeOpen((v) => !v);
+                }}
                 style={getStageButtonStyle(backdrop, codeOpen)}
               >
                 {codeOpen ? "Hide code" : "View code"}
@@ -310,7 +359,12 @@ export function PlaygroundWorkspace({
 
               <button
                 type="button"
-                onClick={onResetAll}
+                onClick={() => {
+                  trackComponentButton(componentId, "reset_defaults", {
+                    source: "playground",
+                  });
+                  onResetAll();
+                }}
                 style={getStageButtonStyle(backdrop, false)}
               >
                 Reset defaults
