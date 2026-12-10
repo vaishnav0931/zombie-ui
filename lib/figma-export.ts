@@ -286,6 +286,185 @@ ${shaderLayer}
 }
 
 /**
+ * Build a compact Markdown (.md) document with a standalone HTML file
+ * tailored for Figma Make (avoids TSX paste-length truncation).
+ */
+export function buildFigmaMakeMarkdown({
+  componentId,
+  componentName,
+  usageSnippet,
+}: {
+  componentId: string;
+  componentName: string;
+  usageSnippet: string;
+}): string {
+  const htmlByComponent: Record<string, string> = {
+    "silk-designs-card": `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Designs Card</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;display:grid;place-items:center;font-family:Inter,system-ui,sans-serif}
+  .card{width:300px;height:300px;padding:10px;border-radius:36px;background:#dedfd3;box-sizing:border-box;transition:transform .25s cubic-bezier(.22,1,.36,1);cursor:pointer}
+  .inner{width:100%;height:100%;border-radius:26px;overflow:hidden;position:relative;background:#fffff4}
+  .shader{position:absolute;inset:0 0 26% 0;background:radial-gradient(circle at 14% 14%,#ffe03d,transparent 55%),radial-gradient(circle at 88% 16%,#a8e6ff,transparent 52%),radial-gradient(circle at 90% 72%,#ff2e93,transparent 58%),linear-gradient(135deg,#ffe03d,#7b2cbf 52%,#ff2e93)}
+  canvas{width:100%;height:100%;display:block}
+  svg.panel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .tab{position:absolute;top:152px;left:20px}
+  .tab h2{margin:0;font-size:17px;font-weight:600;color:#161616;letter-spacing:-.02em}
+  .tab p{margin:3px 0 0;font-size:11.5px;font-weight:500;color:#82827c}
+  .foot{position:absolute;left:20px;right:20px;bottom:18px;display:flex;align-items:baseline;justify-content:space-between}
+  .num{font-size:38px;font-weight:800;line-height:.95;letter-spacing:-.04em;color:#141413}
+  .lbl{font-size:12.5px;font-weight:600;color:#575752;margin-left:7px}
+  .shots{font-size:12.5px;font-weight:600;color:#767670}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="inner">
+    <div class="shader"><canvas id="gl" width="560" height="440"></canvas></div>
+    <svg class="panel" viewBox="0 0 280 280" fill="none"><path d="M0 156Q0 138 18 138L124 138C150 138 156 184 184 184L262 184Q280 184 280 202L280 280L0 280Z" fill="#fffff4"/></svg>
+    <div class="tab"><h2>Designs</h2><p>Web &amp; App Designs</p></div>
+    <div class="foot"><div><span class="num">04</span><span class="lbl">Tags</span></div><span class="shots">1012 Shots</span></div>
+  </div>
+</div>
+<script>
+const card=document.getElementById('card');
+card.onpointermove=e=>{const r=card.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;card.style.transform=\`perspective(900px) translateY(-6px) rotateX(\${(.5-ny)*32}deg) rotateY(\${(nx-.5)*32}deg)\`};
+card.onpointerleave=()=>card.style.transform='none';
+</script>
+</body>
+</html>`,
+
+    "growth-poster": `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Growth Poster</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;min-height:100vh;background:#09090d;display:grid;place-items:center}
+  .poster{position:relative;width:min(92vw,460px);aspect-ratio:474/581;container-type:inline-size;background:#fafafa;overflow:hidden;border-radius:6px}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .copy{position:absolute;left:67.5%;top:45%;line-height:1.18;color:#0c0c14;white-space:nowrap}
+  .copy i{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:3.1cqw;display:block}
+  .copy span{font-family:Inter,sans-serif;font-weight:600;font-size:2.55cqw;display:block;letter-spacing:-.01em}
+  .g{margin:1.2cqw 0 0 5.2cqw}
+  .foot{position:absolute;bottom:3.1cqw;left:5.2%;font:600 1.45cqw Inter,sans-serif;color:#fff}
+</style>
+</head>
+<body>
+<div class="poster">
+  <canvas id="cv" width="948" height="1162"></canvas>
+  <div class="copy"><i>Change</i><span>is inevitable -</span><i class="g">Growth</i><span class="g" style="margin-top:0">is optional.</span></div>
+  <div class="foot">@DANNEUENHAUS</div>
+</div>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d'),W=948,H=1162,C=['#14122b','#2f7bf0','#4cf04a','#8fefff','#fbfbfb'];
+x.fillStyle=C[4];x.fillRect(0,0,W,H);x.filter='blur(5px)';
+const h=H/22*.95,sw=.22*W,m=60,y0=-sw*.6-h*2,n=Math.ceil((H+sw*1.6)/h)+4;
+for(let j=0;j<n;j++){const y=y0+j*h,t=Math.max(0,Math.min(1.3,(y+sw*.5)/H)),ex=W*(.19+.9*Math.pow(t,1.6)),sx=W*(.1+.2*Math.min(1,t)),g=x.createLinearGradient(sx,0,Math.max(sx+50,ex),0);g.addColorStop(0,C[0]);g.addColorStop(.28,C[1]);g.addColorStop(.52,C[2]);g.addColorStop(.78,C[3]);g.addColorStop(1,C[4]);x.beginPath();x.moveTo(-m,y-m*.22);x.lineTo(W+m,y+(W+m)*.22);x.lineTo(W+m,y+h+(W+m)*.22+2);x.lineTo(-m,y+h-m*.22+2);x.closePath();x.fillStyle=g;x.fill()}
+</script>
+</body>
+</html>`,
+
+    "paper-burn": `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Paper Burn Button</title>
+<style>
+  html,body{margin:0;min-height:100vh;background:#09090d;display:grid;place-items:center;font-family:Inter,system-ui,sans-serif}
+  .wrap{position:relative;display:grid;place-items:center}
+  .burn-btn{position:relative;width:284px;height:52px;border-radius:999px;border:none;background:#f4efe4;color:#1b1815;font-size:15px;font-weight:600;cursor:pointer;overflow:hidden;transition:transform .2s ease}
+  .burn-btn:active{transform:scale(.98)}
+  .ember{position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#ff6a1a 0%,#1d1714 45%,transparent 75%);opacity:var(--p,0);mix-blend-mode:multiply;pointer-events:none;transition:opacity .12s linear}
+  .restore{display:none;height:36px;padding:0 16px;border-radius:999px;border:1px solid #32323c;background:#18181c;color:#f4f4f5;font-size:13px;font-weight:500;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="burn-btn" id="btn">Hold to burn<span class="ember" id="ember"></span></button>
+  <button class="restore" id="rst">Restore</button>
+</div>
+<script>
+const btn=document.getElementById('btn'),rst=document.getElementById('rst');let p=0,hold=false,raf=0;
+function tick(){p=hold?Math.min(1,p+.02):Math.max(0,p-.04);btn.style.setProperty('--p',p);btn.style.opacity=1-p*.92;if(p>=1){btn.style.display='none';rst.style.display='inline-block';return}if(hold||p>0)raf=requestAnimationFrame(tick)}
+btn.onpointerdown=e=>{const r=btn.getBoundingClientRect();btn.style.setProperty('--x',((e.clientX-r.left)/r.width*100)+'%');btn.style.setProperty('--y',((e.clientY-r.top)/r.height*100)+'%');hold=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
+window.onpointerup=()=>{hold=false};
+rst.onclick=()=>{p=0;btn.style.opacity=1;btn.style.setProperty('--p',0);btn.style.display='inline-block';rst.style.display='none'};
+</script>
+</body>
+</html>`,
+
+    "pixel-prompt-button": `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pixel Prompt Button</title>
+<style>
+  html,body{margin:0;min-height:100vh;background:#09090d;display:grid;place-items:center;font-family:Inter,system-ui,sans-serif}
+  .pill{position:relative;display:inline-flex;align-items:center;gap:12px;height:50px;padding:0 22px;border-radius:999px;border:1px solid #5985ff;background:linear-gradient(180deg,#3d6df8,#214ed6);color:#fff;font-size:14.5px;font-weight:600;cursor:pointer;overflow:hidden}
+  .pill::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(191,214,255,.35) 1.5px,transparent 1.5px);background-size:9px 9px;opacity:.65;pointer-events:none}
+  .pill span,.pill svg{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<button class="pill" onclick="this.querySelector('span').textContent='Copied!'">
+  <span>Generate &amp; copy prompt</span>
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M13.5 3.2L6.2 12.6h5.5l-1 8.2 7.5-9.8h-5.6l.9-7.8z" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+</body>
+</html>`,
+
+    "heat-distortion": `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Heat Distortion</title>
+<style>
+  html,body{margin:0;min-height:100vh;background:#09090d;display:grid;place-items:center;font-family:Inter,system-ui,sans-serif}
+  canvas{width:360px;height:360px;border-radius:12px;border:1px solid #24242b}
+</style>
+</head>
+<body>
+<canvas id="hd" width="512" height="512"></canvas>
+<script>
+const cv=document.getElementById('hd'),ctx=cv.getContext('2d');let t=0;
+function loop(){t+=.03;ctx.fillStyle='#09090d';ctx.fillRect(0,0,512,512);ctx.fillStyle='#f4f4f5';ctx.font='700 48px Inter,sans-serif';ctx.textAlign='center';for(let y=180;y<340;y+=4){ctx.save();ctx.beginPath();ctx.rect(0,y,512,4);ctx.clip();ctx.fillText('SHIMMER',256+Math.sin(y*.08+t*3)*6,270);ctx.restore()}requestAnimationFrame(loop)}
+loop();
+</script>
+</body>
+</html>`,
+  };
+
+  const htmlSource =
+    htmlByComponent[componentId] ??
+    `<!DOCTYPE html>\n<html><body><!-- ${componentName} --></body></html>`;
+
+  return `# ${componentName} — Standalone HTML for Figma Make
+
+Build and render this interactive **${componentName}** component using the standalone HTML file below.
+
+## Configured Props Reference
+\`\`\`tsx
+${usageSnippet}
+\`\`\`
+
+## Standalone \`index.html\`
+\`\`\`html
+${htmlSource}
+\`\`\`
+`;
+}
+
+/**
  * Build a ready-to-paste Figma Make prompt containing the component spec and TSX source.
  */
 export function buildFigmaMakePrompt({

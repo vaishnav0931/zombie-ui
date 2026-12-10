@@ -19,11 +19,10 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
-  buildFigmaMakePrompt,
+  buildFigmaMakeMarkdown,
   copyImageBlobToClipboard,
   copyTextToClipboard,
 } from "@/lib/figma-export";
-import { trackComponentButton } from "@/lib/analytics";
 
 function hslToHex(hsl: string): string {
   if (typeof document === "undefined") return "#2f7bf0";
@@ -118,9 +117,6 @@ export default function GrowthPosterPlaygroundClient({
   };
 
   const handleCopyFigmaPng = async () => {
-    trackComponentButton("growth-poster", "copy_figma_png", {
-      source: "playground",
-    });
     const blob = await posterRef.current?.exportPngBlob();
     if (!blob) {
       flashStatus("Canvas unavailable");
@@ -133,18 +129,15 @@ export default function GrowthPosterPlaygroundClient({
   };
 
   const handleCopyFigmaMake = async () => {
-    trackComponentButton("growth-poster", "copy_figma_make", {
-      source: "playground",
-    });
-    const prompt = buildFigmaMakePrompt({
+    const md = buildFigmaMakeMarkdown({
+      componentId: "growth-poster",
       componentName: "GrowthPoster",
       usageSnippet,
-      sourceCode,
     });
-    const ok = await copyTextToClipboard(prompt);
+    const ok = await copyTextToClipboard(md);
     flashStatus(
       ok
-        ? "Copied for Figma Make — Paste into Figma Make"
+        ? "Copied HTML .md for Figma Make"
         : "Clipboard blocked"
     );
   };
@@ -176,24 +169,14 @@ export default function GrowthPosterPlaygroundClient({
         <>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton("growth-poster", "randomize", {
-                source: "playground",
-              });
-              handleRandomize();
-            }}
+            onClick={handleRandomize}
             style={getStageButtonStyle(backdrop, false)}
           >
             Randomize
           </button>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton("growth-poster", "download_png", {
-                source: "playground",
-              });
-              posterRef.current?.downloadPng("growth-poster.png");
-            }}
+            onClick={() => posterRef.current?.downloadPng("growth-poster.png")}
             style={getStageButtonStyle(backdrop, false)}
           >
             Download PNG

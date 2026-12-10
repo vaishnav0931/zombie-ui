@@ -19,11 +19,10 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
-  buildFigmaMakePrompt,
+  buildFigmaMakeMarkdown,
   buildSilkDesignsCardFigmaSvg,
   copyTextToClipboard,
 } from "@/lib/figma-export";
-import { trackComponentButton } from "@/lib/analytics";
 
 export default function SilkDesignsPlaygroundClient({
   sourceCode,
@@ -108,9 +107,6 @@ export default function SilkDesignsPlaygroundClient({
   };
 
   const handleCopyFigmaSvg = async () => {
-    trackComponentButton("silk-designs-card", "copy_figma_svg", {
-      source: "playground",
-    });
     const shaderDataUrl = cardRef.current?.exportSnapshotDataUrl();
     const svg = buildSilkDesignsCardFigmaSvg({
       colorTopLeft: config.colorTopLeft,
@@ -128,18 +124,15 @@ export default function SilkDesignsPlaygroundClient({
   };
 
   const handleCopyFigmaMake = async () => {
-    trackComponentButton("silk-designs-card", "copy_figma_make", {
-      source: "playground",
-    });
-    const prompt = buildFigmaMakePrompt({
+    const md = buildFigmaMakeMarkdown({
+      componentId: "silk-designs-card",
       componentName: "SilkDesignsCard",
       usageSnippet,
-      sourceCode,
     });
-    const ok = await copyTextToClipboard(prompt);
+    const ok = await copyTextToClipboard(md);
     flashStatus(
       ok
-        ? "Copied for Figma Make — Paste into Figma Make"
+        ? "Copied HTML .md for Figma Make"
         : "Clipboard blocked"
     );
   };
@@ -178,38 +171,21 @@ export default function SilkDesignsPlaygroundClient({
         <>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton(
-                "silk-designs-card",
-                config.paused ? "resume_shader" : "pause_shader",
-                { source: "playground" }
-              );
-              patch({ paused: !config.paused });
-            }}
+            onClick={() => patch({ paused: !config.paused })}
             style={getStageButtonStyle(backdrop, config.paused)}
           >
             {config.paused ? "Resume shader" : "Pause shader"}
           </button>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton("silk-designs-card", "shuffle_colors", {
-                source: "playground",
-              });
-              handleShuffleColors();
-            }}
+            onClick={handleShuffleColors}
             style={getStageButtonStyle(backdrop, false)}
           >
             Shuffle colors
           </button>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton("silk-designs-card", "replay_count_up", {
-                source: "playground",
-              });
-              cardRef.current?.replayCountUp();
-            }}
+            onClick={() => cardRef.current?.replayCountUp()}
             style={getStageButtonStyle(backdrop, false)}
           >
             Replay count-up

@@ -21,10 +21,6 @@ import {
   buildSilkDesignsUsageSnippet,
 } from "@/components/ui/silk-designs-card";
 import { copyTextToClipboard } from "@/lib/figma-export";
-import {
-  trackComponentButton,
-  type AnalyticsComponentId,
-} from "@/lib/analytics";
 
 const GITHUB_REPO_URL = "https://github.com/vaishnav0931/screenshot-plugin-figma";
 
@@ -72,10 +68,7 @@ export function CatalogClient() {
   }, []);
 
   const handleOpenPlayground = React.useCallback(
-    (href: string, componentId: AnalyticsComponentId) => {
-      trackComponentButton(componentId, "open_playground", {
-        source: "landing",
-      });
+    (href: string) => {
       router.push(href);
     },
     [router]
@@ -84,13 +77,8 @@ export function CatalogClient() {
   const handleCopySnippet = async (
     snippet: string,
     id: string,
-    label: string,
-    componentId: AnalyticsComponentId
+    label: string
   ) => {
-    trackComponentButton(componentId, "copy_jsx", {
-      source: "landing",
-      label,
-    });
     const ok = await copyTextToClipboard(snippet);
     flashStatus(ok ? `Copied ${label} JSX` : "Clipboard unavailable", id);
   };
@@ -606,11 +594,6 @@ export function CatalogClient() {
             <Link
               href="/playground/silk-designs-card"
               className="zui-nav-link"
-              onClick={() =>
-                trackComponentButton("silk-designs-card", "nav_components", {
-                  source: "header",
-                })
-              }
             >
               Components
             </Link>
@@ -626,11 +609,6 @@ export function CatalogClient() {
               rel="noopener noreferrer"
               className="zui-nav-link"
               aria-label="Zombie UI on GitHub"
-              onClick={() =>
-                trackComponentButton("landing", "github_link", {
-                  source: "header",
-                })
-              }
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -669,11 +647,6 @@ export function CatalogClient() {
           <Link
             href="/playground/silk-designs-card"
             className="zui-nav-cta"
-            onClick={() =>
-              trackComponentButton("silk-designs-card", "nav_get_started", {
-                source: "header",
-              })
-            }
           >
             Get started
           </Link>
@@ -703,11 +676,6 @@ export function CatalogClient() {
           <Link
             href="/playground/silk-designs-card"
             className="zui-btn-dark"
-            onClick={() =>
-              trackComponentButton("silk-designs-card", "hero_get_started", {
-                source: "hero",
-              })
-            }
           >
             Get started
           </Link>
@@ -798,10 +766,7 @@ export function CatalogClient() {
                 <article
                   className="catalog-card zui-card-clickable"
                   onClick={() =>
-                    handleOpenPlayground(
-                      "/playground/silk-designs-card",
-                      "silk-designs-card"
-                    )
+                    handleOpenPlayground("/playground/silk-designs-card")
                   }
                 >
                   <div className="zui-stage-preview">
@@ -833,13 +798,6 @@ export function CatalogClient() {
                         href="/playground/silk-designs-card"
                         className="zui-btn-lavender"
                         style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
-                        onClick={() =>
-                          trackComponentButton(
-                            "silk-designs-card",
-                            "open_playground",
-                            { source: "landing" }
-                          )
-                        }
                       >
                         Open playground
                       </Link>
@@ -854,8 +812,7 @@ export function CatalogClient() {
                               DEFAULT_SILK_DESIGNS_CONFIG
                             ),
                             "card-silk",
-                            "Silk Designs Card",
-                            "silk-designs-card"
+                            "Silk Designs Card"
                           );
                         }}
                       >
@@ -871,10 +828,7 @@ export function CatalogClient() {
                 <article
                   className="catalog-card zui-card-clickable"
                   onClick={() =>
-                    handleOpenPlayground(
-                      "/playground/growth-poster",
-                      "growth-poster"
-                    )
+                    handleOpenPlayground("/playground/growth-poster")
                   }
                 >
                   <div className="zui-stage-preview">
@@ -906,13 +860,6 @@ export function CatalogClient() {
                         href="/playground/growth-poster"
                         className="zui-btn-lavender"
                         style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
-                        onClick={() =>
-                          trackComponentButton(
-                            "growth-poster",
-                            "open_playground",
-                            { source: "landing" }
-                          )
-                        }
                       >
                         Open playground
                       </Link>
@@ -927,8 +874,7 @@ export function CatalogClient() {
                               DEFAULT_GROWTH_POSTER_CONFIG
                             ),
                             "card-poster",
-                            "Growth Poster",
-                            "growth-poster"
+                            "Growth Poster"
                           );
                         }}
                       >
@@ -945,12 +891,7 @@ export function CatalogClient() {
               {showPaperBurn && (
                 <article
                   className="catalog-card zui-card-clickable"
-                  onClick={() =>
-                    handleOpenPlayground(
-                      "/playground/paper-burn",
-                      "paper-burn"
-                    )
-                  }
+                  onClick={() => handleOpenPlayground("/playground/paper-burn")}
                 >
                   <div className="zui-stage-preview">
                     <PaperBurn size="md" />
@@ -981,13 +922,6 @@ export function CatalogClient() {
                         href="/playground/paper-burn"
                         className="zui-btn-lavender"
                         style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
-                        onClick={() =>
-                          trackComponentButton(
-                            "paper-burn",
-                            "open_playground",
-                            { source: "landing" }
-                          )
-                        }
                       >
                         Open playground
                       </Link>
@@ -1000,8 +934,7 @@ export function CatalogClient() {
                           handleCopySnippet(
                             PAPER_BURN_SNIPPET,
                             "card-burn",
-                            "Paper Burn",
-                            "paper-burn"
+                            "Paper Burn"
                           );
                         }}
                       >
@@ -1017,10 +950,7 @@ export function CatalogClient() {
                 <article
                   className="catalog-card zui-card-clickable"
                   onClick={() =>
-                    handleOpenPlayground(
-                      "/playground/pixel-prompt-button",
-                      "pixel-prompt-button"
-                    )
+                    handleOpenPlayground("/playground/pixel-prompt-button")
                   }
                 >
                   <div className="zui-stage-preview">
@@ -1052,13 +982,6 @@ export function CatalogClient() {
                         href="/playground/pixel-prompt-button"
                         className="zui-btn-lavender"
                         style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
-                        onClick={() =>
-                          trackComponentButton(
-                            "pixel-prompt-button",
-                            "open_playground",
-                            { source: "landing" }
-                          )
-                        }
                       >
                         Open playground
                       </Link>
@@ -1071,8 +994,7 @@ export function CatalogClient() {
                           handleCopySnippet(
                             PIXEL_SNIPPET,
                             "card-pixel",
-                            "Pixel Prompt Button",
-                            "pixel-prompt-button"
+                            "Pixel Prompt Button"
                           );
                         }}
                       >
@@ -1090,10 +1012,7 @@ export function CatalogClient() {
                 <article
                   className="catalog-card zui-card-clickable"
                   onClick={() =>
-                    handleOpenPlayground(
-                      "/playground/heat-distortion",
-                      "heat-distortion"
-                    )
+                    handleOpenPlayground("/playground/heat-distortion")
                   }
                 >
                   <div className="zui-stage-preview">
@@ -1135,13 +1054,6 @@ export function CatalogClient() {
                         href="/playground/heat-distortion"
                         className="zui-btn-lavender"
                         style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
-                        onClick={() =>
-                          trackComponentButton(
-                            "heat-distortion",
-                            "open_playground",
-                            { source: "landing" }
-                          )
-                        }
                       >
                         Open playground
                       </Link>
@@ -1154,8 +1066,7 @@ export function CatalogClient() {
                           handleCopySnippet(
                             HEAT_SNIPPET,
                             "card-heat",
-                            "Heat Distortion",
-                            "heat-distortion"
+                            "Heat Distortion"
                           );
                         }}
                       >
@@ -1254,11 +1165,6 @@ export function CatalogClient() {
               target="_blank"
               rel="noopener noreferrer"
               className="zui-footer-link"
-              onClick={() =>
-                trackComponentButton("landing", "github_link", {
-                  source: "landing",
-                })
-              }
             >
               GitHub
             </a>

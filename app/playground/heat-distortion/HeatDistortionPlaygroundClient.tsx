@@ -18,11 +18,10 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
-  buildFigmaMakePrompt,
+  buildFigmaMakeMarkdown,
   copyImageBlobToClipboard,
   copyTextToClipboard
 } from "@/lib/figma-export";
-import { trackComponentButton } from "@/lib/analytics";
 
 export default function HeatDistortionPlaygroundClient({
   sourceCode
@@ -120,9 +119,6 @@ export default function HeatDistortionPlaygroundClient({
   };
 
   const handleCopyFigmaPng = async () => {
-    trackComponentButton("heat-distortion", "copy_figma_png", {
-      source: "playground"
-    });
     const blob = await heatRef.current?.exportPngBlob();
     if (!blob) {
       flashStatus("Canvas unavailable");
@@ -135,17 +131,14 @@ export default function HeatDistortionPlaygroundClient({
   };
 
   const handleCopyFigmaMake = async () => {
-    trackComponentButton("heat-distortion", "copy_figma_make", {
-      source: "playground"
-    });
-    const prompt = buildFigmaMakePrompt({
+    const md = buildFigmaMakeMarkdown({
+      componentId: "heat-distortion",
       componentName: "HeatDistortion",
-      usageSnippet,
-      sourceCode
+      usageSnippet
     });
-    const ok = await copyTextToClipboard(prompt);
+    const ok = await copyTextToClipboard(md);
     flashStatus(
-      ok ? "Copied for Figma Make — Paste into Figma Make" : "Clipboard blocked"
+      ok ? "Copied HTML .md for Figma Make" : "Clipboard blocked"
     );
   };
 

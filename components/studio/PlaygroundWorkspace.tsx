@@ -3,10 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { type StudioRouteHref } from "@/components/studio/StudioHeader";
-import {
-  getComponentIdFromPath,
-  trackComponentButton,
-} from "@/lib/analytics";
 import { copyTextToClipboard } from "@/lib/figma-export";
 
 export interface StudioPresetItem {
@@ -324,10 +320,6 @@ export function PlaygroundWorkspace({
   const [activeToc, setActiveToc] = React.useState<string>("preview");
 
   const stageBackdrop = BACKDROP_STYLES[backdrop];
-  const componentId = React.useMemo(
-    () => getComponentIdFromPath(activeHref),
-    [activeHref]
-  );
 
   const meta = COMPONENT_DOCS_META[activeHref] ?? {
     title: "Component Playground",
@@ -658,11 +650,6 @@ export function PlaygroundWorkspace({
               target="_blank"
               rel="noopener noreferrer"
               className="docs-nav-item"
-              onClick={() =>
-                trackComponentButton(componentId, "github_link", {
-                  source: "playground",
-                })
-              }
             >
               <span>GitHub</span>
             </a>
@@ -777,13 +764,7 @@ export function PlaygroundWorkspace({
                       <button
                         key={preset.id}
                         type="button"
-                        onClick={() => {
-                          trackComponentButton(componentId, "preset_select", {
-                            source: "playground",
-                            label: preset.id,
-                          });
-                          onSelectPreset(preset.id);
-                        }}
+                        onClick={() => onSelectPreset(preset.id)}
                         style={{
                           height: 26,
                           padding: "0 10px",
@@ -825,13 +806,7 @@ export function PlaygroundWorkspace({
                         <button
                           key={key}
                           type="button"
-                          onClick={() => {
-                            trackComponentButton(componentId, "backdrop_select", {
-                              source: "playground",
-                              label: key,
-                            });
-                            setBackdrop(key);
-                          }}
+                          onClick={() => setBackdrop(key)}
                           style={{
                             height: 25,
                             padding: "0 9px",
@@ -962,9 +937,6 @@ export function PlaygroundWorkspace({
                   <button
                     type="button"
                     onClick={() => {
-                      trackComponentButton(componentId, "download_tsx", {
-                        source: "playground",
-                      });
                       const fileName =
                         meta.filePath.split("/").pop() || "component.tsx";
                       const blob = new Blob([sourceCode], {
@@ -994,9 +966,6 @@ export function PlaygroundWorkspace({
                     label="Copy component TSX"
                     copied={copiedBlock === "tsx"}
                     onClick={() => {
-                      trackComponentButton(componentId, "copy_tsx", {
-                        source: "playground",
-                      });
                       onCopyTsx();
                       flashCopy("tsx");
                     }}
@@ -1059,9 +1028,6 @@ export function PlaygroundWorkspace({
                   label="Copy live JSX"
                   copied={copiedBlock === "jsx"}
                   onClick={() => {
-                    trackComponentButton(componentId, "copy_jsx", {
-                      source: "playground",
-                    });
                     onCopyJsx();
                     flashCopy("jsx");
                   }}
@@ -1127,12 +1093,7 @@ export function PlaygroundWorkspace({
               </h2>
               <button
                 type="button"
-                onClick={() => {
-                  trackComponentButton(componentId, "reset_defaults", {
-                    source: "playground",
-                  });
-                  onResetAll();
-                }}
+                onClick={onResetAll}
                 style={{
                   height: 28,
                   padding: "0 10px",

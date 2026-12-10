@@ -15,11 +15,10 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
-  buildFigmaMakePrompt,
+  buildFigmaMakeMarkdown,
   buildPixelPromptButtonSvg,
   copyTextToClipboard
 } from "@/lib/figma-export";
-import { trackComponentButton } from "@/lib/analytics";
 
 export default function PixelPlaygroundClient({
   sourceCode
@@ -88,17 +87,14 @@ export default function PixelPlaygroundClient({
   };
 
   const handleCopyFigmaMake = async () => {
-    trackComponentButton("pixel-prompt-button", "copy_figma_make", {
-      source: "playground"
-    });
-    const prompt = buildFigmaMakePrompt({
+    const md = buildFigmaMakeMarkdown({
+      componentId: "pixel-prompt-button",
       componentName: "PixelPromptButton",
-      usageSnippet,
-      sourceCode
+      usageSnippet
     });
-    const ok = await copyTextToClipboard(prompt);
+    const ok = await copyTextToClipboard(md);
     flashStatus(
-      ok ? "Copied for Figma Make — Paste into Figma Make" : "Clipboard blocked"
+      ok ? "Copied HTML .md for Figma Make" : "Clipboard blocked"
     );
   };
 
@@ -130,14 +126,7 @@ export default function PixelPlaygroundClient({
       onResetAll={resetAll}
       headerActions={
         <>
-          <StudioHeaderButton
-            onClick={() => {
-              trackComponentButton("pixel-prompt-button", "copy_figma_svg", {
-                source: "playground"
-              });
-              handleCopyFigmaSvg();
-            }}
-          >
+          <StudioHeaderButton onClick={handleCopyFigmaSvg}>
             Copy SVG for Figma
           </StudioHeaderButton>
           <StudioHeaderButton onClick={handleCopyFigmaMake} active>
@@ -177,12 +166,9 @@ export default function PixelPlaygroundClient({
       stageActions={(backdrop) => (
         <button
           type="button"
-          onClick={() => {
-            trackComponentButton("pixel-prompt-button", "lock_hover_preview", {
-              source: "playground"
-            });
-            patch({ mouseOverMode: isHoverLocked ? "follow" : "always-on" });
-          }}
+          onClick={() =>
+            patch({ mouseOverMode: isHoverLocked ? "follow" : "always-on" })
+          }
           style={getStageButtonStyle(backdrop, isHoverLocked)}
         >
           {isHoverLocked ? "Hover preview locked" : "Lock hover preview"}

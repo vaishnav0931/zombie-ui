@@ -18,11 +18,10 @@ import {
 } from "@/components/studio/PlaygroundWorkspace";
 import { StudioHeaderButton } from "@/components/studio/StudioHeader";
 import {
-  buildFigmaMakePrompt,
+  buildFigmaMakeMarkdown,
   copyImageBlobToClipboard,
   copyTextToClipboard
 } from "@/lib/figma-export";
-import { trackComponentButton } from "@/lib/analytics";
 
 export default function PaperBurnPlaygroundClient({
   sourceCode
@@ -121,9 +120,6 @@ export default function PaperBurnPlaygroundClient({
   };
 
   const handleCopyFigmaPng = async () => {
-    trackComponentButton("paper-burn", "copy_figma_png", {
-      source: "playground"
-    });
     const blob = await burnRef.current?.exportPngBlob();
     if (!blob) {
       flashStatus("Canvas unavailable");
@@ -136,19 +132,14 @@ export default function PaperBurnPlaygroundClient({
   };
 
   const handleCopyFigmaMake = async () => {
-    trackComponentButton("paper-burn", "copy_figma_make", {
-      source: "playground"
-    });
-    const prompt = buildFigmaMakePrompt({
+    const md = buildFigmaMakeMarkdown({
+      componentId: "paper-burn",
       componentName: "PaperBurn",
-      usageSnippet,
-      sourceCode
+      usageSnippet
     });
-    const ok = await copyTextToClipboard(prompt);
+    const ok = await copyTextToClipboard(md);
     flashStatus(
-      ok
-        ? "Copied for Figma Make (if truncated, attach paper-burn.tsx via Download TSX)"
-        : "Clipboard blocked"
+      ok ? "Copied HTML .md for Figma Make" : "Clipboard blocked"
     );
   };
 
@@ -196,51 +187,33 @@ export default function PaperBurnPlaygroundClient({
           {...config}
           imageSrc={imageSrc}
           onBurnProgress={setLiveProgress}
-          onBurnComplete={() => {
-            trackComponentButton("paper-burn", "burn_complete", {
-              source: "playground"
-            });
-            flashStatus("Burn complete");
-          }}
+          onBurnComplete={() => flashStatus("Burn complete")}
         />
       }
       stageActions={(backdrop) => (
         <>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton("paper-burn", "lock_mid_burn", {
-                source: "playground"
-              });
+            onClick={() =>
               patch({
                 burnMode: isScrubLocked ? "hold" : "scrub",
                 progress: isScrubLocked ? config.progress : 45
-              });
-            }}
+              })
+            }
             style={getStageButtonStyle(backdrop, isScrubLocked)}
           >
             {isScrubLocked ? "Mid-burn locked" : "Lock mid-burn"}
           </button>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton("paper-burn", "restore_button", {
-                source: "playground"
-              });
-              burnRef.current?.reset();
-            }}
+            onClick={() => burnRef.current?.reset()}
             style={getStageButtonStyle(backdrop, false)}
           >
             Restore button
           </button>
           <button
             type="button"
-            onClick={() => {
-              trackComponentButton("paper-burn", "save_png", {
-                source: "playground"
-              });
-              burnRef.current?.downloadPng("paper-burn-button.png");
-            }}
+            onClick={() => burnRef.current?.downloadPng("paper-burn-button.png")}
             style={getStageButtonStyle(backdrop, false)}
           >
             Save PNG
