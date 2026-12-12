@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DocsClient } from "@/components/docs/DocsClient";
-import { createPageMetadata } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Documentation — Figma to React, shadcn & Figma Make Guide",
@@ -18,5 +18,17 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default function DocsPage() {
-  return <DocsClient />;
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Documentation", path: "/docs" },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <DocsClient />
+    </>
+  );
 }

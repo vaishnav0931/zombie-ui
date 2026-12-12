@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import SilkDesignsPlaygroundClient from "./SilkDesignsPlaygroundClient";
 import { loadSilkDesignsCardSource } from "@/lib/load-source";
-import { createPageMetadata } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Silk Designs Card — 3D WebGL Fragment Shader Component",
@@ -18,5 +18,17 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function SilkDesignsCardPlaygroundPage() {
   const sourceCode = loadSilkDesignsCardSource();
-  return <SilkDesignsPlaygroundClient sourceCode={sourceCode} />;
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Silk Designs Card", path: "/playground/silk-designs-card" },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <SilkDesignsPlaygroundClient sourceCode={sourceCode} />
+    </>
+  );
 }

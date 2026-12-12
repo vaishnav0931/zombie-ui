@@ -386,6 +386,9 @@ export function PlaygroundWorkspace({
 
         .docs-center {
           min-width: 0;
+          width: 100%;
+          max-width: 920px;
+          margin: 0 auto;
           padding: 28px 40px 88px;
           display: flex;
           flex-direction: column;
@@ -1023,6 +1026,47 @@ export function PlaygroundWorkspace({
               </table>
             </div>
           </section>
+
+          <footer
+            style={{
+              paddingTop: 24,
+              borderTop: "1px solid #1e1e24",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              fontSize: 12.5,
+              color: "#71717a",
+            }}
+          >
+            <span>Zombie UI — MIT Open Source</span>
+            <nav aria-label="Related links" style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+              <Link href="/" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                Home
+              </Link>
+              <Link href="/introduction" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                Introduction
+              </Link>
+              <Link href="/docs/react" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                React Docs
+              </Link>
+              <Link href="/docs/figma-make" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                Figma Make Docs
+              </Link>
+              <a href="/sitemap.xml" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                Sitemap
+              </a>
+              <a
+                href="https://github.com/oneiroi-s/zombie-ui"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#a1a1aa", textDecoration: "none" }}
+              >
+                GitHub
+              </a>
+            </nav>
+          </footer>
         </main>
 
         {/* RIGHT SIDEBAR: On this page */}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import GrowthPosterPlaygroundClient from "./GrowthPosterPlaygroundClient";
 import { loadGrowthPosterSource } from "@/lib/load-source";
-import { createPageMetadata } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Growth Poster — Diagonal Gradient-Band Poster Generator",
@@ -18,5 +18,17 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function GrowthPosterPlaygroundPage() {
   const sourceCode = loadGrowthPosterSource();
-  return <GrowthPosterPlaygroundClient sourceCode={sourceCode} />;
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Growth Poster", path: "/playground/growth-poster" },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <GrowthPosterPlaygroundClient sourceCode={sourceCode} />
+    </>
+  );
 }

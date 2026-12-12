@@ -1339,6 +1339,15 @@ export function CatalogClient() {
         <div className="zui-footer-inner">
           <span>Zombie UI — MIT License</span>
           <div className="zui-footer-links">
+            <Link href="/introduction" className="zui-footer-link">
+              Introduction
+            </Link>
+            <Link href="/docs/react" className="zui-footer-link">
+              React Docs
+            </Link>
+            <Link href="/docs/figma-make" className="zui-footer-link">
+              Figma Make Docs
+            </Link>
             <Link
               href="/playground/silk-designs-card"
               className="zui-footer-link"
@@ -1363,6 +1372,12 @@ export function CatalogClient() {
             >
               Heat Distortion
             </Link>
+            <a href="/sitemap.xml" className="zui-footer-link">
+              Sitemap
+            </a>
+            <a href="/llms.txt" className="zui-footer-link">
+              llms.txt
+            </a>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"

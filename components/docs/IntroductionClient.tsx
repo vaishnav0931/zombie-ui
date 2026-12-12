@@ -5,38 +5,120 @@ import Link from "next/link";
 import { DocsLeftSidebar } from "@/components/studio/DocsLeftSidebar";
 
 const TOC_ITEMS = [
-  { id: "what-is-zombie-ui", label: "What is Zombie UI?" },
-  { id: "why-zero-dependency", label: "Why Zero Dependencies" },
-  { id: "who-it-is-for", label: "Who It Is For" },
-  { id: "about-us", label: "About Us" },
+  { id: "overview", label: "Overview" },
+  { id: "workflow", label: "How It Works" },
+  { id: "built-for", label: "Built For" },
+  { id: "components", label: "Components" },
   { id: "faq", label: "FAQ" },
+];
+
+type AudienceId = "founders" | "designers" | "engineers";
+
+const AUDIENCES: Record<
+  AudienceId,
+  {
+    label: string;
+    headline: string;
+    points: string[];
+    ctaLabel: string;
+    ctaHref: string;
+  }
+> = {
+  founders: {
+    label: "Founders",
+    headline: "Ship high-craft landing pages and MVPs without hiring a shader specialist.",
+    points: [
+      "MIT-licensed — free for commercial products with zero lock-in",
+      "Customize colors, typography, and physics live in the browser",
+      "Go from playground to production in under two minutes",
+    ],
+    ctaLabel: "Try Silk Designs Card",
+    ctaHref: "/playground/silk-designs-card",
+  },
+  designers: {
+    label: "Designers",
+    headline: "Move directly between live WebGL/SVG previews, Figma canvas, and Figma Make.",
+    points: [
+      "Copy SVG for Figma to paste editable vector frames and text layers",
+      "Copy high-res PNG snapshots (including transparent Paper Burn cutouts)",
+      "Export compact HTML .md specs tailored for Figma Make prompts",
+    ],
+    ctaLabel: "Read Figma Make Docs",
+    ctaHref: "/docs/figma-make",
+  },
+  engineers: {
+    label: "Engineers",
+    headline: "Drop clean, zero-dependency TypeScript files straight into your React codebase.",
+    points: [
+      "Single-file .tsx components — no extra animation or UI packages",
+      "React 18 & 19, Next.js App Router, and strict TypeScript ready",
+      "Built-in prefers-reduced-motion support and CSS fallbacks",
+    ],
+    ctaLabel: "Read React Docs",
+    ctaHref: "/docs/react",
+  },
+};
+
+const COMPONENTS_LIST = [
+  {
+    name: "Silk Designs Card",
+    engine: "WebGL1 fBm + SVG",
+    exportType: "TSX · SVG · HTML .md",
+    href: "/playground/silk-designs-card",
+    isNew: true,
+  },
+  {
+    name: "Growth Poster",
+    engine: "2D Canvas + Type",
+    exportType: "TSX · PNG · HTML .md",
+    href: "/playground/growth-poster",
+    isNew: true,
+  },
+  {
+    name: "Paper Burn",
+    engine: "WebGL1 + Ash Particles",
+    exportType: "TSX · Transparent PNG · HTML .md",
+    href: "/playground/paper-burn",
+  },
+  {
+    name: "Pixel Prompt Button",
+    engine: "Animated SVG Mosaic",
+    exportType: "TSX · Editable SVG · HTML .md",
+    href: "/playground/pixel-prompt-button",
+  },
+  {
+    name: "Heat Distortion",
+    engine: "WebGL1 Refraction",
+    exportType: "TSX · PNG · HTML .md",
+    href: "/playground/heat-distortion",
+  },
 ];
 
 const FAQS = [
   {
     q: "What is Zombie UI?",
-    a: "Zombie UI is an open-source (MIT) library of interactive React, WebGL1 fragment shader, 2D Canvas, and SVG components built for startup founders, product designers, and engineers using Figma to React and HTML to Figma Make workflows.",
+    a: "An open-source (MIT) collection of interactive React, WebGL1 shader, 2D Canvas, and SVG components built for founders, designers, and engineers.",
   },
   {
-    q: "Why do startup founders and product teams choose Zombie UI?",
-    a: "Founders can ship memorable, high-craft landing pages and MVPs in minutes instead of spending weeks building custom WebGL shaders or micro-interactions from scratch—with zero vendor lock-in under the MIT license.",
+    q: "Do I need to install an npm package?",
+    a: "No. Every component is self-contained with zero external animation or UI dependencies—copy or download the TSX file directly into your project.",
   },
   {
-    q: "Do I need to install an npm package to use Zombie UI?",
-    a: "No. Every component is a single self-contained TSX file with zero external animation or UI dependencies. You copy or download the code directly into your project and own 100% of it.",
+    q: "How does it work with Figma and Figma Make?",
+    a: "Each playground includes 1-click Copy SVG / Copy PNG for Figma canvas, plus Copy for Figma Make which exports a standalone HTML .md file.",
   },
   {
-    q: "How does Zombie UI work with Figma Make?",
-    a: "Each component playground includes a 1-click Copy for Figma Make action that exports a compact Markdown (.md) specification containing a standalone index.html implementation ready to paste into Figma Make.",
-  },
-  {
-    q: "Can I paste Zombie UI components into Figma as editable vectors?",
-    a: "Yes. Vector-based components such as Silk Designs Card and Pixel Prompt Button copy layered SVG frames with editable text and paths so you can press Ctrl+V or Cmd+V directly onto your Figma canvas.",
+    q: "Who maintains Zombie UI?",
+    a: "Zombie UI is an open-source project maintained on GitHub (oneiroi-s/zombie-ui) under the permissive MIT license.",
   },
 ];
 
 export function IntroductionClient() {
-  const [activeToc, setActiveToc] = React.useState("what-is-zombie-ui");
+  const [activeToc, setActiveToc] = React.useState("overview");
+  const [audience, setAudience] = React.useState<AudienceId>("founders");
+  const [openFaq, setOpenFaq] = React.useState<number | null>(0);
+
+  const currentAudience = AUDIENCES[audience];
 
   return (
     <div className="docs-shell">
@@ -74,11 +156,13 @@ export function IntroductionClient() {
 
         .docs-center {
           min-width: 0;
-          padding: 32px 44px 96px;
+          width: 100%;
+          margin: 0 auto;
+          padding: 36px 44px 96px;
           display: flex;
           flex-direction: column;
-          gap: 36px;
-          max-width: 860px;
+          gap: 44px;
+          max-width: 820px;
         }
 
         .docs-right {
@@ -110,7 +194,6 @@ export function IntroductionClient() {
           font-weight: 500;
           color: #a1a1aa;
           text-decoration: none;
-          transition: background-color 120ms ease, color 120ms ease;
         }
 
         .docs-nav-item:hover {
@@ -133,51 +216,219 @@ export function IntroductionClient() {
           border: 1px solid rgba(250, 204, 21, 0.32);
         }
 
-        .docs-h2 {
+        .intro-kicker {
+          font-size: 11.5px;
+          font-weight: 600;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #facc15;
+        }
+
+        .intro-h1 {
           margin: 0;
-          font-size: 21px;
+          font-size: 34px;
+          line-height: 1.16;
+          font-weight: 600;
+          letter-spacing: -0.03em;
+          color: #fafafa;
+        }
+
+        .intro-lead {
+          margin: 0;
+          font-size: 15.5px;
+          line-height: 1.65;
+          color: #a1a1aa;
+          max-width: 600px;
+        }
+
+        .intro-h2 {
+          margin: 0;
+          font-size: 19px;
           font-weight: 600;
           letter-spacing: -0.02em;
           color: #f4f4f5;
         }
 
-        .docs-p {
-          margin: 0;
-          font-size: 14.5px;
-          line-height: 1.7;
-          color: #a1a1aa;
+        .intro-actions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 10px;
+          margin-top: 4px;
         }
 
-        .docs-callout {
-          padding: 14px 16px;
-          border-radius: 10px;
-          border: 1px solid rgba(250, 204, 21, 0.28);
-          background-color: rgba(250, 204, 21, 0.06);
-          font-size: 13.5px;
-          line-height: 1.6;
+        .intro-btn-primary {
+          display: inline-flex;
+          align-items: center;
+          height: 36px;
+          padding: 0 15px;
+          border-radius: 8px;
+          background-color: #facc15;
+          color: #09090b;
+          font-size: 13px;
+          font-weight: 600;
+          text-decoration: none;
+        }
+
+        .intro-btn-primary:hover {
+          background-color: #fde047;
+          transform: translateY(-1px);
+        }
+
+        .intro-btn-secondary {
+          display: inline-flex;
+          align-items: center;
+          height: 36px;
+          padding: 0 14px;
+          border-radius: 8px;
+          border: 1px solid #272730;
+          background-color: #121216;
           color: #e4e4e7;
+          font-size: 13px;
+          font-weight: 500;
+          text-decoration: none;
         }
 
-        .docs-grid-2 {
+        .intro-btn-secondary:hover {
+          border-color: #3a3a46;
+          background-color: #18181e;
+          transform: translateY(-1px);
+        }
+
+        .intro-split-2 {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 14px;
         }
 
         @media (max-width: 680px) {
-          .docs-grid-2 {
+          .intro-split-2 {
             grid-template-columns: 1fr;
           }
         }
 
-        .docs-mini-card {
-          padding: 16px;
-          border-radius: 10px;
+        .intro-panel {
+          padding: 18px;
+          border-radius: 12px;
           border: 1px solid #222229;
-          background-color: #111115;
+          background-color: #0f0f13;
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 10px;
+        }
+
+        .intro-panel:hover {
+          border-color: #32323d;
+        }
+
+        .intro-code-line {
+          font-family: var(--font-mono);
+          font-size: 12px;
+          padding: 9px 11px;
+          border-radius: 8px;
+          background-color: #09090c;
+          border: 1px solid #1e1e25;
+          color: #e4e4e7;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+
+        .intro-tabs {
+          display: inline-flex;
+          gap: 4px;
+          padding: 4px;
+          border-radius: 10px;
+          border: 1px solid #222229;
+          background-color: #0f0f13;
+          align-self: flex-start;
+        }
+
+        .intro-tab {
+          height: 32px;
+          padding: 0 13px;
+          border-radius: 7px;
+          border: 1px solid transparent;
+          background: transparent;
+          color: #a1a1aa;
+          font-size: 12.5px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+
+        .intro-tab:hover {
+          color: #f4f4f5;
+        }
+
+        .intro-tab[data-active="true"] {
+          background-color: rgba(250, 204, 21, 0.14);
+          border-color: rgba(250, 204, 21, 0.34);
+          color: #facc15;
+          font-weight: 600;
+        }
+
+        .intro-list {
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .intro-list li {
+          display: flex;
+          align-items: flex-start;
+          gap: 9px;
+          font-size: 13.5px;
+          line-height: 1.5;
+          color: #d4d4d8;
+        }
+
+        .intro-comp-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 14px;
+          border-bottom: 1px solid #1c1c22;
+          text-decoration: none;
+          color: inherit;
+        }
+
+        .intro-comp-row:last-child {
+          border-bottom: none;
+        }
+
+        .intro-comp-row:hover {
+          background-color: #141419;
+        }
+
+        .intro-faq-item {
+          border-bottom: 1px solid #1e1e25;
+        }
+
+        .intro-faq-item:last-child {
+          border-bottom: none;
+        }
+
+        .intro-faq-btn {
+          width: 100%;
+          padding: 14px 16px;
+          border: none;
+          background: transparent;
+          color: #f4f4f5;
+          font-size: 13.5px;
+          font-weight: 500;
+          text-align: left;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          cursor: pointer;
+        }
+
+        .intro-faq-btn:hover {
+          background-color: #131318;
         }
 
         .docs-toc-list {
@@ -221,7 +472,7 @@ export function IntroductionClient() {
             border-bottom: 1px solid #1e1e24;
           }
           .docs-center {
-            padding: 22px 16px 64px;
+            padding: 24px 16px 64px;
           }
         }
       `}</style>
@@ -230,196 +481,265 @@ export function IntroductionClient() {
         <DocsLeftSidebar activeHref="/introduction" />
 
         <main className="docs-center">
+          {/* 1. OVERVIEW */}
           <section
-            id="what-is-zombie-ui"
+            id="overview"
             style={{ display: "flex", flexDirection: "column", gap: 14 }}
           >
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#facc15" }}>
-              INTRODUCTION &amp; ABOUT
-            </div>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 32,
-                fontWeight: 600,
-                letterSpacing: "-0.025em",
-                color: "#f4f4f5",
-              }}
-            >
-              What is Zombie UI?
+            <div className="intro-kicker">Introduction</div>
+            <h1 className="intro-h1">
+              Interactive shaders &amp; SVG UI, ready to copy.
             </h1>
-            <p className="docs-p">
-              <strong style={{ color: "#f4f4f5" }}>Zombie UI</strong> is an
-              open-source collection of interactive React components, WebGL1
-              fragment shaders, 2D Canvas generators, and vector SVG micro-interactions
-              crafted for <strong style={{ color: "#f4f4f5" }}>Figma to React</strong>{" "}
-              and <strong style={{ color: "#f4f4f5" }}>HTML to Figma Make</strong>{" "}
-              workflows.
+            <p className="intro-lead">
+              Zombie UI is an open-source collection of zero-dependency React
+              components and standalone HTML specs built for founders,
+              designers, and engineers.
             </p>
-            <div className="docs-callout">
-              <strong style={{ color: "#fde047" }}>
-                Built for both code &amp; canvas:
-              </strong>{" "}
-              Customize any component in an interactive studio playground, then
-              export clean TSX for Next.js/React or a standalone HTML{" "}
-              <code>.md</code> specification for Figma Make.
-            </div>
-          </section>
-
-          <section
-            id="why-zero-dependency"
-            style={{ display: "flex", flexDirection: "column", gap: 14 }}
-          >
-            <h2 className="docs-h2">Why Zero-Dependency Components?</h2>
-            <p className="docs-p">
-              Modern UI libraries often ship megabytes of runtime wrappers,
-              opinionated CSS frameworks, and breaking version locks. Zombie UI
-              takes the opposite approach: every shader, canvas poster, and
-              interactive button lives in a single readable file with zero
-              external animation or UI packages.
-            </p>
-            <div className="docs-grid-2">
-              <div className="docs-mini-card">
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#f4f4f5" }}>
-                  For React &amp; Next.js Engineers
-                </div>
-                <p className="docs-p" style={{ fontSize: 13 }}>
-                  Drop a self-contained <code>.tsx</code> file straight into{" "}
-                  <code>components/ui/</code>. Full TypeScript support, React 18
-                  &amp; 19 compatibility, and{" "}
-                  <code>prefers-reduced-motion</code> built in.
-                </p>
-              </div>
-              <div className="docs-mini-card">
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#f4f4f5" }}>
-                  For Figma &amp; Figma Make Designers
-                </div>
-                <p className="docs-p" style={{ fontSize: 13 }}>
-                  Copy editable SVG vector layers or transparent PNGs into Figma
-                  canvas, or copy compact HTML <code>.md</code> prompts tailored
-                  for Figma Make.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section
-            id="who-it-is-for"
-            style={{ display: "flex", flexDirection: "column", gap: 14 }}
-          >
-            <h2 className="docs-h2">Built for Founders, Designers &amp; Engineers</h2>
-            <div className="docs-grid-2">
-              <div className="docs-mini-card">
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#f4f4f5" }}>
-                  Startup Founders
-                </div>
-                <p className="docs-p" style={{ fontSize: 13 }}>
-                  Launch standout landing pages, SaaS demos, and MVPs faster
-                  with signature WebGL and SVG interactions—MIT-licensed with
-                  zero package lock-in.
-                </p>
-              </div>
-              <div className="docs-mini-card">
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#f4f4f5" }}>
-                  Product Designers
-                </div>
-                <p className="docs-p" style={{ fontSize: 13 }}>
-                  Tune shaders, typography, and motion live in the browser, then
-                  paste editable SVG frames into Figma or compact HTML{" "}
-                  <code>.md</code> prompts straight into Figma Make.
-                </p>
-              </div>
-              <div className="docs-mini-card">
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#f4f4f5" }}>
-                  Design &amp; Frontend Engineers
-                </div>
-                <p className="docs-p" style={{ fontSize: 13 }}>
-                  Copy self-contained TypeScript React components straight into
-                  Next.js, Vite, or any React app without fighting heavy third-party
-                  runtime dependencies.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section
-            id="about-us"
-            style={{ display: "flex", flexDirection: "column", gap: 14 }}
-          >
-            <h2 className="docs-h2">About Us</h2>
-            <p className="docs-p">
-              Zombie UI is an independent, MIT-licensed open-source project
-              maintained on{" "}
+            <div className="intro-actions">
+              <Link href="/docs/react" className="intro-btn-primary">
+                React Docs
+              </Link>
+              <Link href="/docs/figma-make" className="intro-btn-secondary">
+                Figma Make Docs
+              </Link>
               <a
                 href="https://github.com/oneiroi-s/zombie-ui"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: "#facc15", textDecoration: "underline" }}
+                className="intro-btn-secondary"
               >
-                GitHub
+                GitHub &#8599;
               </a>
-              . Our mission is to make expressive WebGL shaders, tactile
-              micro-interactions, and Figma-ready UI primitives accessible to
-              every developer and designer—free to copy, modify, and ship in
-              personal or commercial products.
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              <Link
-                href="/docs/react"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  height: 36,
-                  padding: "0 14px",
-                  borderRadius: 8,
-                  backgroundColor: "#facc15",
-                  color: "#09090b",
-                  fontSize: 13,
-                  fontWeight: 600,
-                  textDecoration: "none",
-                }}
-              >
-                Read React Docs &rarr;
-              </Link>
-              <Link
-                href="/docs/figma-make"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  height: 36,
-                  padding: "0 14px",
-                  borderRadius: 8,
-                  border: "1px solid #272730",
-                  backgroundColor: "#141418",
-                  color: "#f4f4f5",
-                  fontSize: 13,
-                  fontWeight: 500,
-                  textDecoration: "none",
-                }}
-              >
-                Read Figma Make Docs &rarr;
-              </Link>
             </div>
           </section>
 
+          {/* 2. HOW IT WORKS */}
           <section
-            id="faq"
+            id="workflow"
             style={{ display: "flex", flexDirection: "column", gap: 14 }}
           >
-            <h2 className="docs-h2">Frequently Asked Questions</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {FAQS.map((item) => (
-                <div key={item.q} className="docs-mini-card">
-                  <div style={{ fontSize: 14, fontWeight: 600, color: "#f4f4f5" }}>
-                    {item.q}
-                  </div>
-                  <p className="docs-p" style={{ fontSize: 13 }}>
-                    {item.a}
-                  </p>
+            <h2 className="intro-h2">One playground, two export paths</h2>
+            <div className="intro-split-2">
+              <div className="intro-panel">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: 13.5, fontWeight: 600, color: "#f4f4f5" }}>
+                    For Code (React &amp; Next.js)
+                  </span>
+                  <span style={{ fontSize: 11.5, color: "#facc15", fontWeight: 600 }}>
+                    .tsx
+                  </span>
                 </div>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "#a1a1aa" }}>
+                  Tune props in any playground, then copy a single self-contained
+                  file with zero npm dependencies.
+                </p>
+                <div className="intro-code-line">
+                  import &#123; SilkDesignsCard &#125; from &quot;@/components/ui/silk-designs-card&quot;
+                </div>
+              </div>
+
+              <div className="intro-panel">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: 13.5, fontWeight: 600, color: "#f4f4f5" }}>
+                    For Design (Figma &amp; Figma Make)
+                  </span>
+                  <span style={{ fontSize: 11.5, color: "#facc15", fontWeight: 600 }}>
+                    .svg / .md
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "#a1a1aa" }}>
+                  Paste editable SVG vectors into Figma, or export a compact
+                  HTML <code style={{ color: "#e4e4e7" }}>.md</code> spec for
+                  Figma Make.
+                </p>
+                <div className="intro-code-line">
+                  Copy for Figma Make &rarr; Paste into prompt
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. INTERACTIVE AUDIENCE SWITCHER */}
+          <section
+            id="built-for"
+            style={{ display: "flex", flexDirection: "column", gap: 14 }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <h2 className="intro-h2">Built for your workflow</h2>
+              <div className="intro-tabs" role="tablist" aria-label="Target audience">
+                {(["founders", "designers", "engineers"] as AudienceId[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={audience === id}
+                    data-active={audience === id}
+                    className="intro-tab"
+                    onClick={() => setAudience(id)}
+                  >
+                    {AUDIENCES[id].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="intro-panel" style={{ gap: 14 }}>
+              <div style={{ fontSize: 15, fontWeight: 500, color: "#f4f4f5", lineHeight: 1.5 }}>
+                {currentAudience.headline}
+              </div>
+              <ul className="intro-list">
+                {currentAudience.points.map((point) => (
+                  <li key={point}>
+                    <span style={{ color: "#facc15", fontWeight: 700 }}>&bull;</span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <div>
+                <Link
+                  href={currentAudience.ctaHref}
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "#facc15",
+                    textDecoration: "none",
+                  }}
+                >
+                  {currentAudience.ctaLabel} &rarr;
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. COMPONENTS AT A GLANCE */}
+          <section
+            id="components"
+            style={{ display: "flex", flexDirection: "column", gap: 12 }}
+          >
+            <h2 className="intro-h2">Components</h2>
+            <div
+              style={{
+                borderRadius: 12,
+                border: "1px solid #222229",
+                backgroundColor: "#0f0f13",
+                overflow: "hidden",
+              }}
+            >
+              {COMPONENTS_LIST.map((item) => (
+                <Link key={item.href} href={item.href} className="intro-comp-row">
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 600, color: "#f4f4f5" }}>
+                      {item.name}
+                    </span>
+                    {item.isNew && <span className="docs-new-badge">New</span>}
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                    <span style={{ fontSize: 12, color: "#71717a" }}>
+                      {item.engine}
+                    </span>
+                    <span style={{ fontSize: 12, color: "#a1a1aa", fontFamily: "var(--font-mono)" }}>
+                      {item.exportType}
+                    </span>
+                    <span style={{ fontSize: 13, color: "#facc15" }}>&rarr;</span>
+                  </div>
+                </Link>
               ))}
             </div>
           </section>
+
+          {/* 5. ACCORDION FAQ + ABOUT */}
+          <section
+            id="faq"
+            style={{ display: "flex", flexDirection: "column", gap: 12 }}
+          >
+            <h2 className="intro-h2">FAQ &amp; License</h2>
+            <div
+              style={{
+                borderRadius: 12,
+                border: "1px solid #222229",
+                backgroundColor: "#0f0f13",
+                overflow: "hidden",
+              }}
+            >
+              {FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.q} className="intro-faq-item">
+                    <button
+                      type="button"
+                      className="intro-faq-btn"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    >
+                      <span>{item.q}</span>
+                      <span
+                        style={{
+                          color: isOpen ? "#facc15" : "#71717a",
+                          fontSize: 15,
+                          lineHeight: 1,
+                        }}
+                      >
+                        {isOpen ? "−" : "+"}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div
+                        style={{
+                          padding: "0 16px 14px",
+                          fontSize: 13,
+                          lineHeight: 1.65,
+                          color: "#a1a1aa",
+                        }}
+                      >
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <footer
+            style={{
+              paddingTop: 24,
+              borderTop: "1px solid #1e1e24",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              fontSize: 12.5,
+              color: "#71717a",
+            }}
+          >
+            <span>Zombie UI — MIT Open Source</span>
+            <nav aria-label="Related links" style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+              <Link href="/" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                Home
+              </Link>
+              <Link href="/docs/react" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                React Docs
+              </Link>
+              <Link href="/docs/figma-make" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                Figma Make Docs
+              </Link>
+              <a href="/sitemap.xml" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                Sitemap
+              </a>
+              <a href="/llms.txt" style={{ color: "#a1a1aa", textDecoration: "none" }}>
+                llms.txt
+              </a>
+              <a
+                href="https://github.com/oneiroi-s/zombie-ui"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#a1a1aa", textDecoration: "none" }}
+              >
+                GitHub
+              </a>
+            </nav>
+          </footer>
         </main>
 
         <aside className="docs-right" aria-label="On this page">

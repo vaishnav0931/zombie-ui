@@ -106,6 +106,8 @@ export function DocsClient({ initialGuide = "react" }: { initialGuide?: GuideTra
 
         .docs-center {
           min-width: 0;
+          width: 100%;
+          margin: 0 auto;
           padding: 32px 44px 96px;
           display: flex;
           flex-direction: column;

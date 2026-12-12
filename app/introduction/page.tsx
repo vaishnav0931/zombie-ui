@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { IntroductionClient } from "@/components/docs/IntroductionClient";
-import { createPageMetadata, SITE_URL } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Introduction & About Zombie UI — For Founders, Designers & Engineers",
@@ -78,8 +78,17 @@ export default function IntroductionPage() {
     ],
   };
 
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Introduction", path: "/introduction" },
+  ]);
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}

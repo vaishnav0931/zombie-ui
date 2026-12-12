@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PaperBurnPlaygroundClient from "./PaperBurnPlaygroundClient";
 import { loadPaperBurnSource } from "@/lib/load-source";
-import { createPageMetadata } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Paper Burn Button — WebGL Combustion & Ash Particle Button",
@@ -18,5 +18,17 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function PaperBurnPlaygroundPage() {
   const sourceCode = loadPaperBurnSource();
-  return <PaperBurnPlaygroundClient sourceCode={sourceCode} />;
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Paper Burn", path: "/playground/paper-burn" },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <PaperBurnPlaygroundClient sourceCode={sourceCode} />
+    </>
+  );
 }

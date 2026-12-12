@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import HeatDistortionPlaygroundClient from "./HeatDistortionPlaygroundClient";
 import { loadHeatDistortionSource } from "@/lib/load-source";
-import { createPageMetadata } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Heat Distortion Studio — WebGL Thermal Shimmer Shader",
@@ -18,5 +18,17 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function HeatDistortionPlaygroundPage() {
   const sourceCode = loadHeatDistortionSource();
-  return <HeatDistortionPlaygroundClient sourceCode={sourceCode} />;
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Heat Distortion", path: "/playground/heat-distortion" },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <HeatDistortionPlaygroundClient sourceCode={sourceCode} />
+    </>
+  );
 }

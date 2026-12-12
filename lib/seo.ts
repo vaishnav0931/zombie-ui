@@ -31,14 +31,24 @@ export const BASE_SEO_KEYWORDS: string[] = [
   "SVG animation components",
   "Figma Make components",
   "copy paste React components",
-  "Next.js UI components",
-  "Silk Designs Card",
-  "Growth Poster",
-  "Paper Burn button",
-  "Pixel Prompt Button",
-  "Heat Distortion shader",
+  "Next.js UI components", 
   "TypeScript UI kit",
 ];
+
+export function createBreadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path === "/" ? "" : item.path}`,
+    })),
+  };
+}
 
 export function createPageMetadata({
   title,

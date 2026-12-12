@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PixelPlaygroundClient from "./PixelPlaygroundClient";
 import { loadPixelButtonSource } from "@/lib/load-source";
-import { createPageMetadata } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Pixel Prompt Button — Animated SVG Mosaic Pill Component",
@@ -18,5 +18,17 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function PixelPromptButtonPlaygroundPage() {
   const sourceCode = loadPixelButtonSource();
-  return <PixelPlaygroundClient sourceCode={sourceCode} />;
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Pixel Prompt Button", path: "/playground/pixel-prompt-button" },
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <PixelPlaygroundClient sourceCode={sourceCode} />
+    </>
+  );
 }

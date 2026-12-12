@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DocsClient } from "@/components/docs/DocsClient";
-import { createPageMetadata } from "@/lib/seo";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "React & Next.js Documentation — Zero-Dependency UI Components",
@@ -18,5 +18,19 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default function ReactDocsPage() {
-  return <DocsClient initialGuide="react" />;
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Documentation", path: "/docs" },
+    { name: "React", path: "/docs/react" },
+  ]);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <DocsClient initialGuide="react" />
+    </>
+  );
 }
