@@ -6,12 +6,18 @@ export const SITE_URL = (
 ).replace(/\/$/, "");
 
 export const BASE_SEO_KEYWORDS: string[] = [
+  "Zombie UI",
   "ZombieUI",
+  "figma to react",
+  "figma design system",
+  "ui components for figma",
+  "frontend developer components",
+  "design engineer tools",
   "React component library",
   "interactive UI components",
   "WebGL shaders React",
   "SVG animation components",
-  "Figma export React",
+  "Figma Make components",
   "copy paste React components",
   "Next.js UI components",
   "Silk Designs Card",
@@ -19,7 +25,6 @@ export const BASE_SEO_KEYWORDS: string[] = [
   "Paper Burn button",
   "Pixel Prompt Button",
   "Heat Distortion shader",
-  "Tailwind alternative React components",
   "TypeScript UI kit",
 ];
 
@@ -52,11 +57,20 @@ export function createPageMetadata({
       title: `${title} | ${SITE_NAME}`,
       description,
       url: canonicalUrl,
+      images: [
+        {
+          url: `${SITE_URL}/logo.jpg`,
+          width: 1024,
+          height: 1024,
+          alt: `${SITE_NAME} — Interactive React & Figma UI Components`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${SITE_NAME}`,
       description,
+      images: [`${SITE_URL}/logo.jpg`],
     },
     robots: noIndex
       ? { index: false, follow: false }

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Copy-paste React and TypeScript UI components featuring real-time WebGL shaders, animated SVG buttons, interactive studio playgrounds, and 1-click Figma SVG & PNG export.",
+    "Design engineer tools and frontend developer components bridging Figma to React. Tune WebGL shaders and SVG UI components for Figma design systems, then copy React TSX or export SVG/PNG directly to Figma.",
   keywords: BASE_SEO_KEYWORDS,
   authors: [{ name: "Vaishnav" }],
   creator: "Vaishnav",
@@ -28,15 +28,24 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Interactive React Shaders, Buttons & Figma UI Kit`,
+    title: `${SITE_NAME} — Figma to React & Design Engineer UI Components`,
     description:
-      "Tune WebGL silk shaders, paper burn buttons, pixel mosaics, heat distortion, and editorial posters live in the browser, then copy React TSX or export to Figma.",
+      "Frontend developer components and UI components for Figma. Customize WebGL silk shaders, paper burn buttons, pixel mosaics, heat distortion, and posters live, then export to React or Figma.",
+    images: [
+      {
+        url: `${SITE_URL}/logo.jpg`,
+        width: 1024,
+        height: 1024,
+        alt: `${SITE_NAME} logo`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Interactive React Shaders, Buttons & Figma UI Kit`,
+    title: `${SITE_NAME} — Figma to React & Design Engineer UI Components`,
     description:
-      "Zero-dependency React + TypeScript components with live WebGL/SVG playgrounds and 1-click Figma export.",
+      "Design engineer tools with zero-dependency React + TypeScript components, live WebGL/SVG playgrounds, and 1-click Figma export.",
+    images: [`${SITE_URL}/logo.jpg`],
   },
   robots: {
     index: true,
@@ -58,18 +67,38 @@ export default function RootLayout({
 }) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: SITE_NAME,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Web",
-    url: SITE_URL,
-    description:
-      "Zero-dependency React and TypeScript component library with interactive WebGL shader playgrounds and 1-click Figma SVG/PNG export.",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: SITE_URL,
+        description:
+          "Design engineer tools and frontend developer components for Figma to React workflows.",
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: SITE_NAME,
+        applicationCategory: "DeveloperApplication",
+        operatingSystem: "Web",
+        url: SITE_URL,
+        image: `${SITE_URL}/logo.jpg`,
+        keywords: BASE_SEO_KEYWORDS.join(", "),
+        description:
+          "Zero-dependency React and TypeScript component library with interactive WebGL shader playgrounds, Figma design system exports, and Figma Make HTML templates.",
+        featureList: [
+          "Figma to React copy-paste TypeScript components",
+          "Editable SVG and PNG UI components for Figma",
+          "Compact HTML Markdown export for Figma Make",
+          "Real-time WebGL1 fragment shader playgrounds",
+        ],
+        sameAs: ["https://github.com/vaishnav0931/screenshot-plugin-figma"],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+      },
+    ],
   };
 
   return (

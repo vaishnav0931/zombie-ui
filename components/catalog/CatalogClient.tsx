@@ -660,8 +660,8 @@ export function CatalogClient() {
         </div>
 
         <h1 className="zui-hero-h1">
-          <span className="zui-hero-h1-top">Beautiful components.</span>
-          <span className="zui-hero-h1-accent">Copy, paste, ship.</span>
+          <span className="zui-hero-h1-top">Copy and Paste</span>
+          <span className="zui-hero-h1-accent"> React & Figma Make Components</span>
         </h1>
 
         <p className="zui-hero-sub">
@@ -1109,16 +1109,17 @@ export function CatalogClient() {
           </div>
         </section>
 
-        {/* DOCS / QUICK START SECTION */}
-        <section id="docs" aria-label="Quick start documentation">
+        {/* DOCS / QUICK START & GEO FAQ SECTION */}
+        <section id="docs" aria-label="Quick start and FAQ">
           <div className="zui-docs-box">
             <div style={{ maxWidth: 620 }}>
               <h2 className="zui-section-title" style={{ fontSize: 19 }}>
-                Ready in 30 seconds
+                Built for Figma to React &amp; design engineer workflows
               </h2>
               <p className="zui-section-subtitle" style={{ marginTop: 6 }}>
                 Open any component playground to inspect its full TSX source,
-                live prop controls, and installation snippet.
+                tune live WebGL or SVG props, and export UI components for Figma
+                design systems or Figma Make.
               </p>
             </div>
             <Link
@@ -1128,6 +1129,40 @@ export function CatalogClient() {
             >
               Open component docs
             </Link>
+          </div>
+
+          <div
+            className="zui-features-grid"
+            style={{ marginTop: 18 }}
+            aria-label="Frequently asked questions"
+          >
+            <div className="zui-feature-card">
+              <h3 className="zui-feature-title">
+                Figma to React in one click
+              </h3>
+              <p className="zui-feature-desc">
+                Copy self-contained React + TypeScript frontend developer
+                components or export compact HTML Markdown files for Figma Make.
+              </p>
+            </div>
+            <div className="zui-feature-card">
+              <h3 className="zui-feature-title">
+                UI components for Figma
+              </h3>
+              <p className="zui-feature-desc">
+                Paste editable SVG vector layers and crisp high-res PNG snapshots
+                directly into your Figma design system canvas.
+              </p>
+            </div>
+            <div className="zui-feature-card">
+              <h3 className="zui-feature-title">
+                Design engineer tools
+              </h3>
+              <p className="zui-feature-desc">
+                Customize real-time WebGL shaders, FBM noise, grain, and 3D tilt
+                physics interactively before shipping to production.
+              </p>
+            </div>
           </div>
         </section>
       </main>
