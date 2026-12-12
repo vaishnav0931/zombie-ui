@@ -7,7 +7,7 @@
   --border-strong: #32323c;
   --text-primary: #f4f4f5;
   --text-muted: #9a9aa6;
-  --accent: #3b82f6;
+  --accent: #facc15;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -16,6 +16,10 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -27,6 +31,34 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes zuiPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zui-page-transition {
+  animation: zuiPageEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .zui-page-transition {
+    animation: none;
+  }
 }
 
 a {
@@ -118,5 +150,60 @@ textarea {
     height: auto;
     border-left: none;
     border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* Smooth hover & micro-transitions across docs, sidebar, and cards */
+a,
+button {
+  transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.docs-nav-item {
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.docs-nav-item:hover {
+  transform: translateX(2px);
+}
+
+.docs-toc-link {
+  transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.docs-toc-link:hover {
+  color: #e4e4e7;
+  transform: translateX(2px);
+}
+
+.docs-mini-card {
+  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.docs-mini-card:hover {
+  border-color: #32323c;
+  background-color: #141419;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  .docs-nav-item,
+  .docs-toc-link,
+  .docs-mini-card {
+    transition: none !important;
+    transform: none !important;
   }
 }

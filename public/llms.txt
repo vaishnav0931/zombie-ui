@@ -1,11 +1,16 @@
 # Zombie UI
 
-> Interactive React, WebGL, SVG, and Figma ready UI components for design engineers and frontend developers.
+> Interactive React, WebGL, SVG, and Figma Make UI components built for startup founders, product designers, and engineers.
 
 Zombie UI (https://zombieui.xyz) is an open-source (MIT) collection of zero-dependency React + TypeScript components and design engineer tools with live interactive studio playgrounds, 1-click Figma SVG/PNG clipboard export, and compact HTML `.md` prompts for Figma Make.
 
+## Who It Is Built For
+- **Founders**: Ship memorable SaaS landing pages, demos, and MVPs faster with signature WebGL & SVG interactions under a permissive MIT license.
+- **Designers**: Tune shaders and motion live, then copy editable SVG layers to Figma (`Ctrl+V` / `Cmd+V`) or HTML `.md` prompts to Figma Make.
+- **Engineers**: Drop self-contained, zero-dependency TSX files straight into Next.js, Vite, or shadcn/ui with full TypeScript and `prefers-reduced-motion` support.
+
 ## Key Capabilities
-- **Figma to React & Figma Make**: Copy self-contained React TSX components or compact standalone HTML `.md` prompts ready for Figma Make.
+- **HTML to Figma Make & shadcn to Figma Make**: Copy self-contained React TSX components compatible with shadcn/ui and Next.js, or export compact standalone HTML `.md` prompts tailored for **HTML to Figma Make** and **shadcn to Figma Make** workflows.
 - **UI Components for Figma & Figma Design Systems**: Export editable SVG vector layers (`Silk Designs Card`, `Pixel Prompt Button`) or high-resolution PNG snapshots (`Growth Poster`, `Paper Burn`, `Heat Distortion`) directly to Figma (`Ctrl+V` / `Cmd+V`).
 - **Frontend Developer Components**: Built with native WebGL1 shaders, 2D HTML5 Canvas, and inline SVG—zero external animation or UI package lock-in.
 
@@ -18,5 +23,8 @@ Zombie UI (https://zombieui.xyz) is an open-source (MIT) collection of zero-depe
 
 ## Source & License
 - Website: https://zombieui.xyz
-- Repository: https://github.com/vaishnav0931/screenshot-plugin-figma
+- Introduction & About: https://zombieui.xyz/introduction
+- React Documentation: https://zombieui.xyz/docs/react
+- Figma Make Documentation: https://zombieui.xyz/docs/figma-make
+- Repository: https://github.com/oneiroi-s/zombie-ui
 - License: MIT

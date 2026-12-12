@@ -4,6 +4,10 @@ import { SITE_URL } from "@/lib/seo";
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     { path: "", priority: 1.0, changeFrequency: "weekly" as const },
+    { path: "/introduction", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "/docs", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "/docs/react", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "/docs/figma-make", priority: 0.9, changeFrequency: "weekly" as const },
     {
       path: "/playground/silk-designs-card",
       priority: 0.9,

@@ -43,11 +43,11 @@ export function StudioHeaderButton({
         height: 30,
         padding: "0 11px",
         borderRadius: 7,
-        backgroundColor: active ? "#3b82f6" : "#18181c",
+        backgroundColor: active ? "#facc15" : "#18181c",
         borderWidth: 1,
         borderStyle: "solid",
-        borderColor: active ? "#3b82f6" : "#2e2e36",
-        color: active ? "#ffffff" : muted ? "#a1a1aa" : "#e4e4e7",
+        borderColor: active ? "#facc15" : "#2e2e36",
+        color: active ? "#141413" : muted ? "#a1a1aa" : "#e4e4e7",
         fontSize: 12,
         fontWeight: 500,
         cursor: "pointer",
@@ -161,11 +161,11 @@ export function StudioHeader({
               role="status"
               style={{
                 fontSize: 12,
-                color: "#93c5fd",
-                backgroundColor: "rgba(59, 130, 246, 0.14)",
+                color: "#fde047",
+                backgroundColor: "rgba(250, 204, 21, 0.14)",
                 borderWidth: 1,
                 borderStyle: "solid",
-                borderColor: "rgba(59, 130, 246, 0.35)",
+                borderColor: "rgba(250, 204, 21, 0.35)",
                 borderRadius: 6,
                 padding: "4px 9px"
               }}

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { type StudioRouteHref } from "@/components/studio/StudioHeader";
+import { DocsLeftSidebar } from "@/components/studio/DocsLeftSidebar";
 import { copyTextToClipboard } from "@/lib/figma-export";
 
 export interface StudioPresetItem {
@@ -44,7 +45,7 @@ const BACKDROP_STYLES: Record<
     label: "Slate",
     bgColor: "#11131a",
     bgImage:
-      "radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.12), transparent 62%)",
+      "radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.1), transparent 62%)",
     bgSize: "100% 100%",
     mutedText: "#a4a8b6",
     pillBorder: "#292c38",
@@ -211,16 +212,16 @@ export function getStageButtonStyle(
     borderRadius: 7,
     borderWidth: 1,
     borderStyle: "solid",
-    borderColor: active ? "#3b82f6" : stageBackdrop.pillBorder,
+    borderColor: active ? "#facc15" : stageBackdrop.pillBorder,
     backgroundColor: active
-      ? "rgba(59, 130, 246, 0.16)"
+      ? "rgba(250, 204, 21, 0.16)"
       : backdrop === "light"
       ? "#ffffff"
       : "#141418",
     color: active
       ? backdrop === "light"
-        ? "#1d4ed8"
-        : "#93c5fd"
+        ? "#a16207"
+        : "#fde047"
       : stageBackdrop.mutedText,
     fontSize: 12,
     fontWeight: 500,
@@ -249,7 +250,7 @@ function CopyIconButton({
         borderRadius: 6,
         border: "1px solid #272730",
         backgroundColor: "#141418",
-        color: copied ? "#60a5fa" : "#9a9aa6",
+        color: copied ? "#facc15" : "#9a9aa6",
         fontSize: 11.5,
         fontWeight: 500,
         display: "inline-flex",
@@ -438,9 +439,9 @@ export function PlaygroundWorkspace({
           font-weight: 600;
           padding: 1px 7px;
           border-radius: 9999px;
-          background-color: rgba(59, 130, 246, 0.16);
-          color: #60a5fa;
-          border: 1px solid rgba(59, 130, 246, 0.28);
+          background-color: rgba(250, 204, 21, 0.16);
+          color: #facc15;
+          border: 1px solid rgba(250, 204, 21, 0.32);
         }
 
         /* Make StudioPanel sections inside center column look like the screenshot's Props card */
@@ -555,123 +556,7 @@ export function PlaygroundWorkspace({
       `}</style>
 
       <div className="docs-grid">
-        {/* LEFT SIDEBAR: Search + Get Started + Components */}
-        <aside className="docs-left" aria-label="Component navigation">
-          <div style={{ padding: "0 4px" }}>
-            <Link
-              href="/"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 9,
-                textDecoration: "none",
-                color: "#f4f4f5",
-                marginBottom: 14,
-              }}
-            >
-              <img
-                src="/logo.jpg"
-                alt="Zombie UI logo"
-                width={26}
-                height={26}
-                style={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: 6,
-                  objectFit: "cover",
-                  display: "block",
-                  backgroundColor: "#000000",
-                  border: "1px solid #262634",
-                }}
-              />
-              <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "-0.01em" }}>
-                Zombie UI
-              </span>
-            </Link>
-
-            <div style={{ position: "relative" }}>
-              <input
-                type="search"
-                value={sidebarQuery}
-                onChange={(e) => setSidebarQuery(e.target.value)}
-                placeholder="Filter pages"
-                aria-label="Filter component pages"
-                style={{
-                  width: "100%",
-                  height: 32,
-                  padding: "0 10px 0 30px",
-                  borderRadius: 8,
-                  border: "1px solid #24242b",
-                  backgroundColor: "#121216",
-                  color: "#e4e4e7",
-                  fontSize: 12.5,
-                  outline: "none",
-                }}
-              />
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  left: 10,
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#71717a",
-                  pointerEvents: "none",
-                }}
-              >
-                <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.4" />
-                <path
-                  d="M10.5 10.5L14 14"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
-          </div>
-
-          <div>
-            <div className="docs-section-label">Get Started</div>
-            <Link href="/" className="docs-nav-item">
-              <span>Introduction</span>
-            </Link>
-            <a href="#installation" className="docs-nav-item">
-              <span>Installation</span>
-            </a>
-            <a href="#usage" className="docs-nav-item">
-              <span>Usage</span>
-            </a>
-            <a
-              href="https://github.com/vaishnav0931/screenshot-plugin-figma"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="docs-nav-item"
-            >
-              <span>GitHub</span>
-            </a>
-          </div>
-
-          <div>
-            <div className="docs-section-label">Components</div>
-            <nav style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              {filteredComponents.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="docs-nav-item"
-                  data-active={activeHref === item.href}
-                >
-                  <span>{item.label}</span>
-                  {item.isNew && <span className="docs-new-badge">New</span>}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </aside>
+        <DocsLeftSidebar activeHref={activeHref} />
 
         {/* CENTER MAIN DOCUMENTATION & PLAYGROUND */}
         <main className="docs-center">
@@ -715,9 +600,9 @@ export function PlaygroundWorkspace({
                   role="status"
                   style={{
                     fontSize: 12,
-                    color: "#93c5fd",
-                    backgroundColor: "rgba(59, 130, 246, 0.14)",
-                    border: "1px solid rgba(59, 130, 246, 0.35)",
+                    color: "#fde047",
+                    backgroundColor: "rgba(250, 204, 21, 0.14)",
+                    border: "1px solid rgba(250, 204, 21, 0.35)",
                     borderRadius: 6,
                     padding: "5px 10px",
                   }}
@@ -771,9 +656,9 @@ export function PlaygroundWorkspace({
                           borderRadius: 7,
                           borderWidth: 1,
                           borderStyle: "solid",
-                          borderColor: active ? "#3b82f6" : "#272730",
+                          borderColor: active ? "#facc15" : "#272730",
                           backgroundColor: active
-                            ? "rgba(59, 130, 246, 0.18)"
+                            ? "rgba(250, 204, 21, 0.16)"
                             : "#15151a",
                           color: active ? "#ffffff" : "#b8b8c2",
                           fontSize: 11.5,
@@ -865,7 +750,7 @@ export function PlaygroundWorkspace({
                   <div
                     style={{
                       fontSize: 12,
-                      color: backdrop === "light" ? "#1d4ed8" : "#93c5fd",
+                      color: backdrop === "light" ? "#a16207" : "#fde047",
                       textAlign: "center",
                     }}
                   >
@@ -1122,7 +1007,7 @@ export function PlaygroundWorkspace({
                 <tbody>
                   {meta.props.map((p) => (
                     <tr key={p.name}>
-                      <td style={{ fontFamily: "var(--font-mono)", color: "#93c5fd" }}>
+                      <td style={{ fontFamily: "var(--font-mono)", color: "#fde047" }}>
                         {p.name}
                       </td>
                       <td style={{ fontFamily: "var(--font-mono)", color: "#a1a1aa" }}>

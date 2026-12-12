@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Design engineer tools and frontend developer components bridging Figma to React. Tune WebGL shaders and SVG UI components for Figma design systems, then copy React TSX or export SVG/PNG directly to Figma.",
+    "Interactive React, WebGL, and Figma Make UI components built for founders, designers, and engineers. Tune shaders and buttons live, then copy React TSX or export straight to Figma.",
   keywords: BASE_SEO_KEYWORDS,
   authors: [{ name: "Vaishnav" }],
   creator: "Vaishnav",
@@ -84,14 +84,18 @@ export default function RootLayout({
         image: `${SITE_URL}/logo.jpg`,
         keywords: BASE_SEO_KEYWORDS.join(", "),
         description:
-          "Zero-dependency React and TypeScript component library with interactive WebGL shader playgrounds, Figma design system exports, and Figma Make HTML templates.",
+          "Zero-dependency React and TypeScript component library for founders, designers, and engineers—featuring interactive WebGL shader playgrounds, Figma exports, and Figma Make HTML templates.",
+        audience: {
+          "@type": "Audience",
+          audienceType: "Startup Founders, Product Designers, Design Engineers, Frontend Developers",
+        },
         featureList: [
           "Figma to React copy-paste TypeScript components",
           "Editable SVG and PNG UI components for Figma",
           "Compact HTML Markdown export for Figma Make",
           "Real-time WebGL1 fragment shader playgrounds",
         ],
-        sameAs: ["https://github.com/vaishnav0931/screenshot-plugin-figma"],
+        sameAs: ["https://github.com/oneiroi-s/zombie-ui"],
         offers: {
           "@type": "Offer",
           price: "0",

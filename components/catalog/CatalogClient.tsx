@@ -42,6 +42,7 @@ const PAPER_BURN_SNIPPET = buildPaperBurnUsageSnippet(
 
 export function CatalogClient() {
   const router = useRouter();
+  const [theme, setTheme] = React.useState<"dark" | "light">("dark");
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const [statusMsg, setStatusMsg] = React.useState<string | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -50,6 +51,46 @@ export function CatalogClient() {
   >("all");
 
   const toastTimer = React.useRef<number | null>(null);
+
+  // Load Playfair Display for the editorial hero headline & hydrate saved theme
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    const id = "zui-editorial-fonts";
+    if (!document.getElementById(id)) {
+      const link = document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      link.href =
+        "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap";
+      document.head.appendChild(link);
+    }
+
+    try {
+      const saved = window.localStorage.getItem("zui-theme");
+      if (saved === "light" || saved === "dark") {
+        setTheme(saved);
+      } else if (
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: light)").matches
+      ) {
+        setTheme("light");
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const toggleTheme = React.useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem("zui-theme", next);
+      } catch {
+        // Ignore storage access errors
+      }
+      return next;
+    });
+  }, []);
 
   const flashStatus = React.useCallback((msg: string, id?: string) => {
     setStatusMsg(msg);
@@ -131,18 +172,53 @@ export function CatalogClient() {
   ].filter(Boolean).length;
 
   return (
-    <div className="zui-home">
+    <div className="zui-home" data-theme={theme}>
       <style>{`
         .zui-home {
+          --zui-bg: #09090d;
+          --zui-surface: #111118;
+          --zui-surface-2: #16161f;
+          --zui-stage-bg: #0b0b10;
+          --zui-stage-dot: rgba(255, 255, 255, 0.07);
+          --zui-border: #21212d;
+          --zui-border-strong: #323244;
+          --zui-text: #f4f4f6;
+          --zui-muted: #9696a6;
+          --zui-subtle: #7c7c8e;
+          --zui-accent: #facc15;
+          --zui-accent-ink: #141413;
+          --zui-btn-bg: #14141c;
+          --zui-btn-text: #f4f4f6;
+          --zui-pill-bg: #12121a;
+
           min-height: 100vh;
-          background-color: #09090d;
-          color: #f4f4f6;
+          background-color: var(--zui-bg);
+          color: var(--zui-text);
           display: flex;
           flex-direction: column;
           font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          transition: background-color 180ms ease, color 180ms ease;
         }
 
-        /* Minimal Top Bar */
+        .zui-home[data-theme="light"] {
+          --zui-bg: #ffffff;
+          --zui-surface: #f7f6f2;
+          --zui-surface-2: #efede6;
+          --zui-stage-bg: #f3f2ed;
+          --zui-stage-dot: rgba(20, 20, 19, 0.08);
+          --zui-border: #e4e1d8;
+          --zui-border-strong: #c9c5b8;
+          --zui-text: #141413;
+          --zui-muted: #5b5951;
+          --zui-subtle: #7c796e;
+          --zui-accent: #facc15;
+          --zui-accent-ink: #141413;
+          --zui-btn-bg: #ffffff;
+          --zui-btn-text: #141413;
+          --zui-pill-bg: #f4f3ee;
+        }
+
+        /* Top Navigation */
         .zui-nav {
           width: 100%;
           max-width: 1180px;
@@ -159,10 +235,10 @@ export function CatalogClient() {
           align-items: center;
           gap: 9px;
           text-decoration: none;
-          color: #f4f4f6;
-          font-size: 14px;
+          color: var(--zui-text);
+          font-size: 14.5px;
           font-weight: 600;
-          letter-spacing: -0.01em;
+          letter-spacing: -0.015em;
         }
 
         .zui-brand-mark {
@@ -172,110 +248,165 @@ export function CatalogClient() {
           object-fit: cover;
           display: block;
           background-color: #000000;
-          border: 1px solid #262634;
+          border: 1px solid var(--zui-border);
         }
 
         .zui-nav-right {
           display: flex;
           align-items: center;
-          gap: 24px;
+          gap: 18px;
         }
 
         .zui-nav-links {
           display: flex;
           align-items: center;
-          gap: 22px;
+          gap: 20px;
         }
 
         .zui-nav-link {
           font-size: 13px;
           font-weight: 500;
-          color: #a1a1b0;
+          color: var(--zui-muted);
           text-decoration: none;
           transition: color 140ms ease;
         }
 
         .zui-nav-link:hover {
-          color: #ffffff;
+          color: var(--zui-text);
+        }
+
+        .zui-theme-btn {
+          width: 34px;
+          height: 34px;
+          border-radius: 9999px;
+          background-color: var(--zui-btn-bg);
+          border: 1px solid var(--zui-border);
+          color: var(--zui-text);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: border-color 140ms ease, background-color 140ms ease;
+        }
+
+        .zui-theme-btn:hover {
+          border-color: var(--zui-border-strong);
+        }
+
+        .zui-github-btn {
+          height: 34px;
+          padding: 0 12px;
+          border-radius: 9999px;
+          background-color: var(--zui-btn-bg);
+          border: 1px solid var(--zui-border);
+          color: var(--zui-text);
+          font-size: 12.5px;
+          font-weight: 500;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .zui-github-btn:hover {
+          border-color: var(--zui-border-strong);
+          background-color: var(--zui-pill-bg);
+          transform: translateY(-1px);
         }
 
         .zui-nav-cta {
           height: 34px;
           padding: 0 15px;
-          border-radius: 8px;
-          background-color: #12121a;
-          border: 1px solid #262634;
-          color: #f4f4f6;
-          font-size: 13px;
+          border-radius: 9999px;
+          background-color: var(--zui-accent);
+          border: 1px solid #eab308;
+          color: var(--zui-accent-ink);
+          font-size: 12.5px;
           font-weight: 600;
           text-decoration: none;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          transition: border-color 140ms ease, background-color 140ms ease;
+          transition: transform 140ms ease;
         }
 
         .zui-nav-cta:hover {
-          border-color: #8f84ff;
-          background-color: #181824;
+          transform: translateY(-1px);
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 680px) {
           .zui-nav-links {
             display: none;
           }
         }
 
-        /* Centered Hero */
-        .zui-hero-center {
+        /* Clean Centered Editorial Hero */
+        .zui-hero {
           width: 100%;
-          max-width: 820px;
+          max-width: 780px;
           margin: 0 auto;
-          padding: 84px 24px 68px;
+          padding: 92px 24px 76px;
           display: flex;
           flex-direction: column;
           align-items: center;
           text-align: center;
-          gap: 24px;
+          gap: 22px;
         }
 
-        .zui-pill {
+        .zui-hero-pill {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          padding: 6px 15px;
+          padding: 6px 14px;
           border-radius: 9999px;
-          background-color: #101017;
-          border: 1px solid #232330;
+          background-color: var(--zui-pill-bg);
+          border: 1px solid var(--zui-border);
           font-size: 12px;
           font-weight: 500;
-          color: #b0b0bf;
+          color: var(--zui-muted);
         }
 
         .zui-hero-h1 {
           margin: 0;
-          font-size: clamp(38px, 6.2vw, 64px);
-          font-weight: 700;
-          line-height: 1.06;
-          letter-spacing: -0.035em;
+          font-family: "Playfair Display", Georgia, serif;
+          font-weight: 400;
+          font-size: clamp(38px, 5.8vw, 64px);
+          line-height: 1.09;
+          letter-spacing: -0.02em;
+          color: var(--zui-text);
         }
 
-        .zui-hero-h1-top {
-          display: block;
-          color: #f8f8fc;
+        .zui-highlight {
+          position: relative;
+          display: inline-block;
+          font-style: italic;
+          color: #141413;
+          padding: 0 10px;
+          z-index: 1;
         }
 
-        .zui-hero-h1-accent {
-          display: block;
-          color: #8f84ff;
+        .zui-highlight::before {
+          content: "";
+          position: absolute;
+          left: -2px;
+          right: -2px;
+          top: 12%;
+          bottom: 8%;
+          background-color: #facc15;
+          transform: skewX(-6deg) rotate(-0.6deg);
+          z-index: -1;
+          border-radius: 5px;
         }
 
         .zui-hero-sub {
           margin: 0;
-          max-width: 520px;
+          max-width: 540px;
           font-size: 16px;
           line-height: 1.6;
-          color: #9696a6;
+          color: var(--zui-muted);
         }
 
         .zui-hero-actions {
@@ -287,13 +418,13 @@ export function CatalogClient() {
           margin-top: 6px;
         }
 
-        .zui-btn-lavender {
-          height: 42px;
-          padding: 0 22px;
-          border-radius: 9px;
-          background-color: #9b8cff;
-          border: 1px solid #9b8cff;
-          color: #0b0b11;
+        .zui-btn-primary {
+          height: 40px;
+          padding: 0 20px;
+          border-radius: 9999px;
+          background-color: var(--zui-accent);
+          border: 1px solid #eab308;
+          color: var(--zui-accent-ink);
           font-size: 13.5px;
           font-weight: 600;
           text-decoration: none;
@@ -301,21 +432,20 @@ export function CatalogClient() {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: background-color 140ms ease, transform 140ms ease;
+          transition: transform 140ms ease;
         }
 
-        .zui-btn-lavender:hover {
-          background-color: #aba0ff;
+        .zui-btn-primary:hover {
           transform: translateY(-1px);
         }
 
-        .zui-btn-dark {
-          height: 42px;
-          padding: 0 22px;
-          border-radius: 9px;
-          background-color: #12121a;
-          border: 1px solid #272735;
-          color: #f4f4f6;
+        .zui-btn-secondary {
+          height: 40px;
+          padding: 0 20px;
+          border-radius: 9999px;
+          background-color: var(--zui-btn-bg);
+          border: 1px solid var(--zui-border);
+          color: var(--zui-btn-text);
           font-size: 13.5px;
           font-weight: 600;
           text-decoration: none;
@@ -323,12 +453,11 @@ export function CatalogClient() {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: border-color 140ms ease, background-color 140ms ease;
+          transition: border-color 140ms ease;
         }
 
-        .zui-btn-dark:hover {
-          border-color: #46465f;
-          background-color: #181823;
+        .zui-btn-secondary:hover {
+          border-color: var(--zui-border-strong);
         }
 
         /* Main Sections Container */
@@ -336,13 +465,12 @@ export function CatalogClient() {
           width: 100%;
           max-width: 1180px;
           margin: 0 auto;
-          padding: 20px 24px 88px;
+          padding: 16px 24px 88px;
           display: flex;
           flex-direction: column;
           gap: 72px;
         }
 
-        /* Catalog Header */
         .zui-section-header {
           display: flex;
           flex-wrap: wrap;
@@ -350,7 +478,7 @@ export function CatalogClient() {
           justify-content: space-between;
           gap: 16px;
           padding-bottom: 18px;
-          border-bottom: 1px solid #1d1d27;
+          border-bottom: 1px solid var(--zui-border);
         }
 
         .zui-section-title {
@@ -358,13 +486,13 @@ export function CatalogClient() {
           font-size: 22px;
           font-weight: 600;
           letter-spacing: -0.02em;
-          color: #f4f4f6;
+          color: var(--zui-text);
         }
 
         .zui-section-subtitle {
           margin: 6px 0 0;
           font-size: 13.5px;
-          color: #9696a6;
+          color: var(--zui-muted);
         }
 
         .zui-filter-controls {
@@ -378,8 +506,8 @@ export function CatalogClient() {
           display: inline-flex;
           padding: 3px;
           border-radius: 8px;
-          background-color: #111118;
-          border: 1px solid #232330;
+          background-color: var(--zui-surface);
+          border: 1px solid var(--zui-border);
           gap: 2px;
         }
 
@@ -389,15 +517,15 @@ export function CatalogClient() {
           border-radius: 6px;
           border: none;
           background: transparent;
-          color: #9696a6;
+          color: var(--zui-muted);
           font-size: 12px;
           font-weight: 500;
           cursor: pointer;
         }
 
         .zui-tab-btn[data-active="true"] {
-          background-color: #222230;
-          color: #ffffff;
+          background-color: var(--zui-surface-2);
+          color: var(--zui-text);
         }
 
         .zui-search-input {
@@ -405,29 +533,40 @@ export function CatalogClient() {
           width: 210px;
           padding: 0 12px;
           border-radius: 8px;
-          background-color: #111118;
-          border: 1px solid #232330;
-          color: #f4f4f6;
+          background-color: var(--zui-surface);
+          border: 1px solid var(--zui-border);
+          color: var(--zui-text);
           font-size: 12.5px;
           outline: none;
         }
 
         .zui-search-input:focus {
-          border-color: #8f84ff;
+          border-color: var(--zui-border-strong);
         }
 
         /* Component Cards */
-        .catalog-card:hover {
-          border-color: #8f84ff;
+        .zui-card {
+          display: flex;
+          flex-direction: column;
+          border-radius: 14px;
+          border: 1px solid var(--zui-border);
+          background-color: var(--zui-surface);
+          overflow: hidden;
+          cursor: pointer;
+          transition: border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .zui-card-clickable {
-          cursor: pointer;
+        .zui-card:hover {
+          border-color: var(--zui-border-strong);
+          transform: translateY(-3px);
+          box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14);
         }
 
         .zui-stage-preview {
-          background-color: #0b0b10;
-          background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+          background-color: var(--zui-stage-bg);
+          background-image: radial-gradient(var(--zui-stage-dot) 1px, transparent 1px);
           background-size: 20px 20px;
           min-height: 320px;
           padding: 28px;
@@ -438,8 +577,8 @@ export function CatalogClient() {
 
         .zui-card-body {
           flex: 1;
-          background-color: #111118;
-          border-top: 1px solid #21212d;
+          background-color: var(--zui-surface);
+          border-top: 1px solid var(--zui-border);
           padding: 18px 20px;
           display: flex;
           flex-direction: column;
@@ -458,12 +597,8 @@ export function CatalogClient() {
           font-size: 16px;
           font-weight: 600;
           letter-spacing: -0.01em;
-          color: #f4f4f6;
+          color: var(--zui-text);
           text-decoration: none;
-        }
-
-        .zui-card-title:hover {
-          color: #a298ff;
         }
 
         .zui-card-tag {
@@ -471,9 +606,9 @@ export function CatalogClient() {
           font-weight: 500;
           padding: 2px 8px;
           border-radius: 6px;
-          background-color: #181823;
-          border: 1px solid #272736;
-          color: #b4b4c4;
+          background-color: var(--zui-surface-2);
+          border: 1px solid var(--zui-border);
+          color: var(--zui-muted);
           white-space: nowrap;
         }
 
@@ -481,7 +616,7 @@ export function CatalogClient() {
           margin: 6px 0 0;
           font-size: 13.5px;
           line-height: 1.55;
-          color: #9696a6;
+          color: var(--zui-muted);
           max-width: 56ch;
         }
 
@@ -492,7 +627,38 @@ export function CatalogClient() {
           gap: 8px;
         }
 
-        /* Features Grid */
+        .zui-btn-card-primary {
+          height: 33px;
+          padding: 0 14px;
+          border-radius: 8px;
+          background-color: var(--zui-accent);
+          border: 1px solid #eab308;
+          color: var(--zui-accent-ink);
+          font-size: 12.5px;
+          font-weight: 600;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+
+        .zui-btn-card-secondary {
+          height: 33px;
+          padding: 0 14px;
+          border-radius: 8px;
+          background-color: var(--zui-btn-bg);
+          border: 1px solid var(--zui-border);
+          color: var(--zui-btn-text);
+          font-size: 12.5px;
+          font-weight: 600;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+
         .zui-features-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -508,8 +674,8 @@ export function CatalogClient() {
         .zui-feature-card {
           padding: 22px;
           border-radius: 12px;
-          background-color: #101017;
-          border: 1px solid #21212d;
+          background-color: var(--zui-surface);
+          border: 1px solid var(--zui-border);
           display: flex;
           flex-direction: column;
           gap: 8px;
@@ -519,22 +685,21 @@ export function CatalogClient() {
           margin: 0;
           font-size: 15px;
           font-weight: 600;
-          color: #f4f4f6;
+          color: var(--zui-text);
         }
 
         .zui-feature-desc {
           margin: 0;
           font-size: 13.5px;
           line-height: 1.55;
-          color: #9696a6;
+          color: var(--zui-muted);
         }
 
-        /* Docs Quick Start Card */
         .zui-docs-box {
           padding: 24px;
           border-radius: 14px;
-          background-color: #101017;
-          border: 1px solid #21212d;
+          background-color: var(--zui-surface);
+          border: 1px solid var(--zui-border);
           display: flex;
           flex-wrap: wrap;
           align-items: center;
@@ -542,9 +707,8 @@ export function CatalogClient() {
           gap: 20px;
         }
 
-        /* Footer */
         .zui-footer {
-          border-top: 1px solid #1b1b24;
+          border-top: 1px solid var(--zui-border);
           padding: 28px 24px;
         }
 
@@ -557,7 +721,7 @@ export function CatalogClient() {
           justify-content: space-between;
           gap: 16px;
           font-size: 13px;
-          color: #7c7c8e;
+          color: var(--zui-subtle);
         }
 
         .zui-footer-links {
@@ -567,16 +731,16 @@ export function CatalogClient() {
         }
 
         .zui-footer-link {
-          color: #9696a6;
+          color: var(--zui-muted);
           text-decoration: none;
         }
 
         .zui-footer-link:hover {
-          color: #f4f4f6;
+          color: var(--zui-text);
         }
       `}</style>
 
-      {/* MINIMAL TOP NAVIGATION */}
+      {/* TOP NAVIGATION */}
       <header className="zui-nav">
         <Link href="/" className="zui-brand">
           <img
@@ -591,41 +755,18 @@ export function CatalogClient() {
 
         <div className="zui-nav-right">
           <nav className="zui-nav-links" aria-label="Primary">
-            <Link
-              href="/playground/silk-designs-card"
-              className="zui-nav-link"
-            >
+            <Link href="/playground/silk-designs-card" className="zui-nav-link">
               Components
             </Link>
             <a href="#features" className="zui-nav-link">
               Features
             </a>
-            <a href="#docs" className="zui-nav-link">
+            <Link href="/introduction" className="zui-nav-link">
+              About
+            </Link>
+            <Link href="/docs/react" className="zui-nav-link">
               Docs
-            </a>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="zui-nav-link"
-              aria-label="Zombie UI on GitHub"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-              </svg>
-              <span>GitHub</span>
-            </a>
+            </Link>
           </nav>
 
           {statusMsg && (
@@ -633,64 +774,106 @@ export function CatalogClient() {
               role="status"
               style={{
                 fontSize: 12,
-                color: "#c4bdff",
-                backgroundColor: "rgba(155, 140, 255, 0.14)",
-                border: "1px solid rgba(155, 140, 255, 0.35)",
-                borderRadius: 6,
+                color: "#141413",
+                backgroundColor: "#facc15",
+                border: "1px solid #eab308",
+                borderRadius: 999,
                 padding: "4px 10px",
+                fontWeight: 600,
               }}
             >
               {statusMsg}
             </span>
           )}
 
-          <Link
-            href="/playground/silk-designs-card"
-            className="zui-nav-cta"
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="zui-github-btn"
+            aria-label="View Zombie UI on GitHub"
           >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <button
+            type="button"
+            className="zui-theme-btn"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
+                <path
+                  d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+          </button>
+
+          <Link href="/playground/silk-designs-card" className="zui-nav-cta">
             Get started
           </Link>
         </div>
       </header>
 
-      {/* CENTERED HERO */}
-      <section className="zui-hero-center" aria-label="Zombie UI introduction">
-        <div className="zui-pill">
-          5 components &middot; React &middot; WebGL &middot; Figma
-        </div>
-
+      {/* CLEAN CENTERED EDITORIAL HERO */}
+      <section className="zui-hero" aria-label="Zombie UI introduction"> 
         <h1 className="zui-hero-h1">
-          <span className="zui-hero-h1-top">Copy and Paste</span>
-          <span className="zui-hero-h1-accent"> React & Figma Make Components</span>
+          Build{" "}
+          <span className="zui-highlight">interactive UI</span> for React &amp; Figma Make
         </h1>
 
         <p className="zui-hero-sub">
-          Animated, interactive UI components built with React, WebGL, and SVG.
-          No package to install, no lock-in. You own the code.
+          Design engineer tools and frontend developer components for Figma to
+          React, HTML to Figma Make, and modern design systems—zero dependencies
+          with live WebGL shaders and 1-click export.
         </p>
 
         <div className="zui-hero-actions">
-          <a href="#components" className="zui-btn-lavender">
+          <a href="#components" className="zui-btn-primary">
             Browse components
           </a>
           <Link
             href="/playground/silk-designs-card"
-            className="zui-btn-dark"
+            className="zui-btn-secondary"
           >
-            Get started
+            Open playground
           </Link>
         </div>
       </section>
 
+      {/* INTERACTIVE COMPONENT CATALOG & DOCS */}
       <main className="zui-main">
-        {/* COMPONENTS CATALOG */}
         <section id="components" aria-label="Interactive components">
           <div className="zui-section-header">
             <div>
               <h2 className="zui-section-title">Components</h2>
               <p className="zui-section-subtitle">
-                Every preview below is live. Interact directly or open its
-                studio playground.
+                Every preview below is live. Click any card to open its
+                playground and export for React or Figma Make.
               </p>
             </div>
 
@@ -734,8 +917,8 @@ export function CatalogClient() {
                 marginTop: 24,
                 padding: "40px 24px",
                 borderRadius: 12,
-                backgroundColor: "#101017",
-                border: "1px solid #21212d",
+                backgroundColor: "var(--zui-surface)",
+                border: "1px solid var(--zui-border)",
                 textAlign: "center",
                 display: "flex",
                 flexDirection: "column",
@@ -743,14 +926,13 @@ export function CatalogClient() {
                 gap: 12,
               }}
             >
-              <p style={{ margin: 0, fontSize: 14.5, color: "#d4d4dc" }}>
+              <p style={{ margin: 0, fontSize: 14.5, color: "var(--zui-text)" }}>
                 No components match &ldquo;{searchQuery}&rdquo; in this
                 category.
               </p>
               <button
                 type="button"
-                className="zui-btn-dark"
-                style={{ height: 34, padding: "0 14px", fontSize: 12.5 }}
+                className="zui-btn-card-secondary"
                 onClick={() => {
                   setSearchQuery("");
                   setCategoryFilter("all");
@@ -764,7 +946,7 @@ export function CatalogClient() {
               {/* 1. SILK DESIGNS CARD */}
               {showSilkCard && (
                 <article
-                  className="catalog-card zui-card-clickable"
+                  className="zui-card"
                   onClick={() =>
                     handleOpenPlayground("/playground/silk-designs-card")
                   }
@@ -796,15 +978,13 @@ export function CatalogClient() {
                     <div className="zui-card-actions">
                       <Link
                         href="/playground/silk-designs-card"
-                        className="zui-btn-lavender"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-primary"
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-dark"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-secondary"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -826,7 +1006,7 @@ export function CatalogClient() {
               {/* 2. GROWTH POSTER */}
               {showGrowthPoster && (
                 <article
-                  className="catalog-card zui-card-clickable"
+                  className="zui-card"
                   onClick={() =>
                     handleOpenPlayground("/playground/growth-poster")
                   }
@@ -858,15 +1038,13 @@ export function CatalogClient() {
                     <div className="zui-card-actions">
                       <Link
                         href="/playground/growth-poster"
-                        className="zui-btn-lavender"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-primary"
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-dark"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-secondary"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -890,7 +1068,7 @@ export function CatalogClient() {
               {/* 3. PAPER BURN BUTTON */}
               {showPaperBurn && (
                 <article
-                  className="catalog-card zui-card-clickable"
+                  className="zui-card"
                   onClick={() => handleOpenPlayground("/playground/paper-burn")}
                 >
                   <div className="zui-stage-preview">
@@ -920,15 +1098,13 @@ export function CatalogClient() {
                     <div className="zui-card-actions">
                       <Link
                         href="/playground/paper-burn"
-                        className="zui-btn-lavender"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-primary"
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-dark"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-secondary"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -948,7 +1124,7 @@ export function CatalogClient() {
               {/* 4. PIXEL PROMPT BUTTON */}
               {showPixelPrompt && (
                 <article
-                  className="catalog-card zui-card-clickable"
+                  className="zui-card"
                   onClick={() =>
                     handleOpenPlayground("/playground/pixel-prompt-button")
                   }
@@ -980,15 +1156,13 @@ export function CatalogClient() {
                     <div className="zui-card-actions">
                       <Link
                         href="/playground/pixel-prompt-button"
-                        className="zui-btn-lavender"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-primary"
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-dark"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-secondary"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -1010,7 +1184,7 @@ export function CatalogClient() {
               {/* 5. HEAT DISTORTION */}
               {showHeatDistortion && (
                 <article
-                  className="catalog-card zui-card-clickable"
+                  className="zui-card"
                   onClick={() =>
                     handleOpenPlayground("/playground/heat-distortion")
                   }
@@ -1022,7 +1196,7 @@ export function CatalogClient() {
                         height: 224,
                         borderRadius: 10,
                         overflow: "hidden",
-                        border: "1px solid #24242b",
+                        border: "1px solid var(--zui-border)",
                       }}
                     >
                       <HeatDistortion resolution={512} />
@@ -1052,15 +1226,13 @@ export function CatalogClient() {
                     <div className="zui-card-actions">
                       <Link
                         href="/playground/heat-distortion"
-                        className="zui-btn-lavender"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-primary"
                       >
                         Open playground
                       </Link>
                       <button
                         type="button"
-                        className="zui-btn-dark"
-                        style={{ height: 33, padding: "0 14px", fontSize: 12.5 }}
+                        className="zui-btn-card-secondary"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopySnippet(
@@ -1123,11 +1295,11 @@ export function CatalogClient() {
               </p>
             </div>
             <Link
-              href="/playground/silk-designs-card"
-              className="zui-btn-lavender"
+              href="/docs"
+              className="zui-btn-card-primary"
               style={{ height: 38, padding: "0 18px" }}
             >
-              Open component docs
+              Open documentation
             </Link>
           </div>
 
@@ -1138,26 +1310,22 @@ export function CatalogClient() {
           >
             <div className="zui-feature-card">
               <h3 className="zui-feature-title">
-                Figma to React in one click
+                React &amp; HTML to Figma Make
               </h3>
               <p className="zui-feature-desc">
-                Copy self-contained React + TypeScript frontend developer
-                components or export compact HTML Markdown files for Figma Make.
+                Drop self-contained TSX into React and Next.js apps, or export
+                compact HTML Markdown files directly for Figma Make.
               </p>
             </div>
             <div className="zui-feature-card">
-              <h3 className="zui-feature-title">
-                UI components for Figma
-              </h3>
+              <h3 className="zui-feature-title">UI components for Figma</h3>
               <p className="zui-feature-desc">
                 Paste editable SVG vector layers and crisp high-res PNG snapshots
                 directly into your Figma design system canvas.
               </p>
             </div>
             <div className="zui-feature-card">
-              <h3 className="zui-feature-title">
-                Design engineer tools
-              </h3>
+              <h3 className="zui-feature-title">Design engineer tools</h3>
               <p className="zui-feature-desc">
                 Customize real-time WebGL shaders, FBM noise, grain, and 3D tilt
                 physics interactively before shipping to production.

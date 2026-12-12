@@ -303,8 +303,8 @@ export function StudioSlider({
           top: 0,
           bottom: 0,
           width: `${pct}%`,
-          backgroundColor: "rgba(59, 130, 246, 0.16)",
-          borderRight: pct > 0 && pct < 100 ? "1px solid rgba(59, 130, 246, 0.35)" : "none",
+          backgroundColor: "rgba(250, 204, 21, 0.16)",
+          borderRight: pct > 0 && pct < 100 ? "1px solid rgba(250, 204, 21, 0.4)" : "none",
           pointerEvents: "none"
         }}
       />
@@ -421,7 +421,7 @@ export function StudioSelect<T extends string>({
           backgroundColor: "#24242a",
           borderWidth: 1,
           borderStyle: "solid",
-          borderColor: open ? "#3b82f6" : "#32323c",
+          borderColor: open ? "#facc15" : "#32323c",
           color: "#ececf0",
           fontSize: 12.5,
           fontWeight: 500,
@@ -513,7 +513,7 @@ export function StudioSelect<T extends string>({
                   >
                     <path
                       d="M3.5 8.5L6.5 11.5L12.5 5"
-                      stroke="#3b82f6"
+                      stroke="#facc15"
                       strokeWidth="1.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -671,8 +671,8 @@ export function StudioToggle({
           borderRadius: 9999,
           borderWidth: 1,
           borderStyle: "solid",
-          borderColor: checked ? "#3b82f6" : "#32323c",
-          backgroundColor: checked ? "#3b82f6" : "#24242a",
+          borderColor: checked ? "#facc15" : "#32323c",
+          backgroundColor: checked ? "#facc15" : "#24242a",
           cursor: "pointer",
           padding: 0,
           transition: "background-color 140ms ease, border-color 140ms ease"

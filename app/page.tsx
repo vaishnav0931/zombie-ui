@@ -3,17 +3,22 @@ import { CatalogClient } from "@/components/catalog/CatalogClient";
 import { createPageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "React UI and figma Make Component for Designers and Engineers",
+  title: "React UI & Figma Make Components for Founders, Designers & Engineers",
   description:
-    "Zombie UI provides frontend developer components and UI components for Figma—tune live WebGL silk shaders, gradient posters, and animated buttons, then copy React TSX or export straight to your Figma design system.",
+    "Zombie UI helps founders, designers, and engineers ship standout products faster—tune WebGL silk shaders, posters, and animated buttons live, then copy React TSX or export straight to Figma and Figma Make.",
   path: "/",
   keywords: [
-    "figma to react", 
+    "ui components for founders",
+    "startup ui kit",
+    "product designer tools",
+    "html to figma make",
+    "html to figma",
+    "shadcn to figma make",
+    "shadcn to figma",
+    "figma to react",
     "ui components for figma",
     "frontend developer components",
     "design engineer tools",
-    "figma make to html",
-    "figma make to design",
   ],
 });
 
@@ -24,10 +29,18 @@ export default function HomePage() {
     mainEntity: [
       {
         "@type": "Question",
-        name: "How does Zombie UI help with Figma to React and Figma Make workflows?",
+        name: "Who is Zombie UI built for?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Every Zombie UI component includes an interactive studio playground where you can customize props and copy either self-contained React TSX code, live JSX snippets, or a compact Markdown HTML file tailored for Figma Make.",
+          text: "Zombie UI is built for startup founders shipping high-craft MVPs, product designers prototyping in Figma and Figma Make, and frontend or design engineers copying zero-dependency React TSX into Next.js and shadcn/ui apps.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How does Zombie UI support shadcn to Figma Make and Figma to React workflows?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Every Zombie UI component drops cleanly into shadcn/ui and Next.js React apps as zero-dependency TSX, and includes a 1-click Copy for Figma Make action that outputs a compact standalone HTML Markdown (.md) file for shadcn to Figma Make prototyping.",
         },
       },
       {
